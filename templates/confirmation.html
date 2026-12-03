@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <title>Pesanan Diterima / Order Received</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #fff7ec; color: #3d2b1f; max-width: 640px; margin: 0 auto; padding: 20px; }
+    .card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    h1 { color: #2e7d32; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
+    .total { font-size: 20px; font-weight: bold; color: #b3560e; }
+    a { color: #b3560e; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>✅ Terima kasih! / Thank you!</h1>
+    <p>Pesanan #{{ order['id'] }} telah diterima. / Your order #{{ order['id'] }} has been received.</p>
+
+    <h3>Butiran / Details</h3>
+    <p><strong>Nama / Name:</strong> {{ order['customer_name'] }}<br>
+       <strong>Telefon / Phone:</strong> {{ order['phone'] }}<br>
+       <strong>Kaedah / Method:</strong> {{ 'Penghantaran / Delivery' if order['method'] == 'delivery' else 'Ambil sendiri / Pickup' }}
+       {% if order['method'] == 'delivery' %}<br>
+       <strong>Alamat / Address:</strong> {{ order['address'] }}, {{ order['postcode'] }}
+       {% endif %}</p>
+
+    <table>
+      <tr><th>Kuih / Cookie</th><th>Kuantiti / Qty</th><th>Harga Unit / Unit Price</th><th>Jumlah / Subtotal</th></tr>
+      {% for i in items %}
+      <tr>
+        <td>{{ i['product'] }}</td>
+        <td>{{ i['quantity'] }}</td>
+        <td>RM {{ "%.2f"|format(i['unit_price']) }}</td>
+        <td>RM {{ "%.2f"|format(i['quantity'] * i['unit_price']) }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    {% if order['method'] == 'delivery' %}
+      <p>Penghantaran / Delivery fee: RM {{ "%.2f"|format(delivery_fee) }}</p>
+    {% endif %}
+    <p class="total">Jumlah Keseluruhan / Total: RM {{ "%.2f"|format(order['total']) }}</p>
+
+    <p>Sila hubungi penjual untuk pembayaran. / Please contact the seller for payment.</p>
+    <a href="{{ url_for('order_form') }}">← Buat pesanan lain / Place another order</a>
+  </div>
+</body>
+</html>

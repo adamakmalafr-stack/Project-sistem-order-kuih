@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard Penjual / Seller Dashboard</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; color: #222; max-width: 900px; margin: 0 auto; padding: 20px; }
+    h1 { color: #b3560e; }
+    .card { background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
+    th { color: #b3560e; }
+    .stats { display: flex; gap: 16px; flex-wrap: wrap; }
+    .stat { background: #fff7ec; border-radius: 10px; padding: 16px 24px; flex: 1; text-align: center; }
+    .stat .num { font-size: 28px; font-weight: bold; color: #b3560e; }
+    .badge { background: #e88; color: #fff; padding: 2px 8px; border-radius: 6px; font-size: 12px; }
+    .badge.pickup { background: #4a4; }
+  </style>
+</head>
+<body>
+  <h1>📊 Dashboard Penjual / Seller Dashboard</h1>
+
+  <div class="stats">
+    <div class="stat"><div class="num">{{ orders|length }}</div>Pesanan / Orders</div>
+    <div class="stat"><div class="num">RM {{ "%.2f"|format(grand_total) }}</div>Jumlah Duit / Revenue</div>
+    <div class="stat"><div class="num">{{ delivery_count }}</div>Pesanan Penghantaran / Deliveries</div>
+  </div>
+
+  <div class="card">
+    <h2>🛒 Senarai Beli Bahan / Ingredient Tally</h2>
+    <p>Jumlah bekas setiap kuih yang perlu dibuat / Total containers of each cookie to bake:</p>
+    <table>
+      <tr><th>Kuih / Cookie</th><th>Jumlah Bekas / Total Containers</th><th>Dari Berapa Pesanan / Orders Involved</th></tr>
+      {% for i in items %}
+      <tr><td>{{ i['product'] }}</td><td><strong>{{ i['total_qty'] }}</strong></td><td>{{ i['order_count'] }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>📋 Semua Pesanan / All Orders</h2>
+    {% for o in orders %}
+      <h3>Pesanan / Order #{{ o['id'] }} — {{ o['customer_name'] }}
+        <span class="badge {{ o['method'] }}">{{ 'PENGHANTARAN / DELIVERY' if o['method'] == 'delivery' else 'AMBIL / PICKUP' }}</span></h3>
+      <p>📞 {{ o['phone'] }} — RM {{ "%.2f"|format(o['total']) }}
+      {% if o['method'] == 'delivery' %}<br>📍 {{ o['address'] }}, {{ o['postcode'] }}{% endif %}</p>
+      <table>
+        <tr><th>Kuih / Cookie</th><th>Kuantiti / Qty</th></tr>
+        {% for i in items_by_order.get(o['id'], []) %}
+        <tr><td>{{ i['product'] }}</td><td>{{ i['quantity'] }}</td></tr>
+        {% endfor %}
+      </table>
+    {% endfor %}
+  </div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pesan Kuih Raya / Order Raya Cookies</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #fff7ec; color: #3d2b1f; max-width: 720px; margin: 0 auto; padding: 20px; }
+    h1 { color: #b3560e; }
+    .card { background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
+    th { color: #b3560e; }
+    input[type="number"] { width: 70px; padding: 6px; }
+    input[type="text"], textarea { width: 100%; padding: 8px; box-sizing: border-box; margin-top: 4px; }
+    label { display: block; margin-top: 12px; font-weight: 600; }
+    button { background: #b3560e; color: #fff; border: none; padding: 12px 24px; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 16px; }
+    button:hover { background: #94450a; }
+    .error { background: #ffe0e0; border: 1px solid #e88; padding: 10px; border-radius: 8px; color: #a00; }
+    .hint { color: #7a6a5c; font-size: 14px; }
+    .radio-row label { display: inline; font-weight: normal; margin-right: 16px; }
+    a { color: #b3560e; }
+  </style>
+</head>
+<body>
+  <h1>🍪 Pesan Kuih Raya</h1>
+  <p>Buat pesanan kuih raya di sini. Harga adalah setiap bekas (RM). / Place your Raya cookie order here. Prices are per container (RM).</p>
+
+  {% if errors %}
+    <div class="error">
+      <ul>
+      {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('submit_order') }}">
+    <div class="card">
+      <h2>1. Pilih Kuih / Choose Your Cookies</h2>
+      <table>
+        <tr><th>Kuih / Cookie</th><th>Harga / Price</th><th>Kuantiti / Qty</th></tr>
+        {% for p in products %}
+        <tr>
+          <td>{{ p.name }}</td>
+          <td>RM {{ "%.2f"|format(p.price) }}</td>
+          <td><input type="number" name="qty_{{ p.name }}" min="0" value="{{ form.get('qty_' ~ p.name, '0') if form else '0' }}"></td>
+        </tr>
+        {% endfor %}
+      </table>
+      <p class="hint">Masukkan 0 untuk kuih yang tidak diingini. / Enter 0 for cookies you don't want.</p>
+    </div>
+
+    <div class="card">
+      <h2>2. Maklumat Anda / Your Details</h2>
+      <label>Nama / Name</label>
+      <input type="text" name="name" value="{{ form.get('name', '') if form else '' }}">
+      <label>No. Telefon / Phone Number</label>
+      <input type="text" name="phone" value="{{ form.get('phone', '') if form else '' }}">
+
+      <label>Kaedah / Method</label>
+      <div class="radio-row">
+        <label><input type="radio" name="method" value="pickup" checked> Ambil sendiri / Self pickup</label>
+        <label><input type="radio" name="method" value="delivery"> Penghantaran / Delivery (+RM {{ "%.2f"|format(delivery_fee) }})</label>
+      </div>
+
+      <label>Alamat (untuk penghantaran) / Address (for delivery)</label>
+      <textarea name="address" rows="3">{{ form.get('address', '') if form else '' }}</textarea>
+      <label>Poskod / Postcode</label>
+      <input type="text" name="postcode" value="{{ form.get('postcode', '') if form else '' }}">
+    </div>
+
+    <button type="submit">Hantar Pesanan / Submit Order</button>
+  </form>
+</body>
+</html>
