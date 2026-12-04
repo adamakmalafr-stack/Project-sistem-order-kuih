@@ -17,25 +17,40 @@
 
 - Python/Flask + SQLite, plain HTML/CSS templates — chosen for simplicity.
 - Bilingual pages (Malay first, English second).
-- Delivery fee fixed at RM8; delivery orders require address + postcode.
-- Prices live in the `PRODUCTS` dict in `app.py` so the seller can edit easily.
+- **v2 decisions:** cookie menu entries carry descriptions + allergen info
+  (shown via collapsible "Maklumat kuih" toggles); quantities use +/− buttons;
+  cookie images are emoji-in-a-dashed-frame placeholders until real photos.
+- Delivery zones: **Semenanjung RM5, Borneo (Sabah/Sarawak) RM10**
+  (hackathon values, deliberately unrealistic).
+- Pickup address shown on form: No. 12, Jalan Mawar 3, Taman Raya Indah,
+  43000 Kajang, Selangor (owner's placeholder address).
+- **Checkout is now 3 steps:** form → review (details_summary) → payment →
+  confirmation. Draft order is held in a Flask session until paid.
+- Payment: debit card (demo fields, not stored) or DuitNow QR (sample
+  placeholder QR image, real QR generation is future work). Orders are marked
+  `payment_status='paid'` on submit — demo mode, no real money.
+- Orders have a `status` column (baru/paid/baking/ready); seller updates it
+  from a dropdown on the dashboard.
 - GitHub auth via `gh` CLI (HTTPS); git identity set to
   `adamakmalafr-stack` / `adamakmalafr-stack@users.noreply.github.com`.
 
 ## Current Status
 
-- **v1 working & pushed** (commit 4e5ab17): order form with multi-item orders,
-  validation, confirmation/receipt page, seller dashboard with ingredient tally
-  and delivery flags. Tested end-to-end (order submitted via curl, dashboard
-  verified) and the test database was deleted after testing.
+- **v2 working & pushed** (commit cfafa22): multi-item order form with cookie
+  info/allergen toggles and +/− qty buttons, zone-based delivery fees, pickup
+  address display, review step, payment page (card/DuitNow QR demo), receipt,
+  seller dashboard with ingredient tally, delivery flags, payment method, and
+  status dropdown. Tested end-to-end with curl (order → pay → dashboard →
+  status change); test database deleted afterwards.
 - Server runs via `python app.py` on `http://127.0.0.1:5000`
   (debug mode auto-reloads on code changes).
 
 ## Roadmap (agreed next features, not yet built)
 
-1. **Order status tracking** — seller marks orders baru/paid/baking/ready.
-2. Delivery date planning (pickup/delivery schedule for the seller).
-3. Online deployment so teammates can access the app (currently localhost only).
+1. Real cookie photos (replace emoji placeholder frames).
+2. Real DuitNow QR generation (needs the seller's DuitNow merchant info).
+3. Delivery date planning (pickup/delivery schedule for the seller).
+4. Online deployment so teammates can access the app (currently localhost only).
 
 ## Knowledge for New Sessions
 
