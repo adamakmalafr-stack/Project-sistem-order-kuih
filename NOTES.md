@@ -24,24 +24,39 @@
   (hackathon values, deliberately unrealistic).
 - Pickup address shown on form: No. 12, Jalan Mawar 3, Taman Raya Indah,
   43000 Kajang, Selangor (owner's placeholder address).
-- **Checkout is now 3 steps:** form → review (details_summary) → payment →
+- **Checkout is 3 steps:** form → review (details_summary) → payment →
   confirmation. Draft order is held in a Flask session until paid.
 - Payment: debit card (demo fields, not stored) or DuitNow QR (sample
   placeholder QR image, real QR generation is future work). Orders are marked
-  `payment_status='paid'` on submit — demo mode, no real money.
+  `payment_status='paid'` on submit — demo mode, no real money. The team
+  decided AGAINST real gateway integration for the hackathon; the webhook
+  architecture was explained (gateway confirms → mark paid → notify seller)
+  and can be pitched verbally.
 - Orders have a `status` column (baru/paid/baking/ready); seller updates it
   from a dropdown on the dashboard.
+- **v3 decisions:** seller dashboard has departments (nav: Home, Revenue,
+  Orders, Deliveries, Recipes, Calculator) via shared `seller_base.html`.
+  - **Revenue split:** ingredient procurement (real cost from recipes ×
+    ordered quantities) + worker salary (constant
+    `WORKER_SALARY_RATE = 15%` of product sales) + profit (remainder).
+    Delivery fees count in revenue but not in the salary base.
+  - **Recipes:** per-cookie ingredient lists stored in `recipe_items` table
+    (ingredient, per_jar quantity, unit_cost RM). Seeded with example recipes;
+    seller can add/delete rows on the Recipes page. Shows cost per jar.
+  - **Calculator:** enter jars per cookie (batch or weekly mode) → aggregated
+    shopping list (grams/units per ingredient) + total ingredient cost.
 - GitHub auth via `gh` CLI (HTTPS); git identity set to
   `adamakmalafr-stack` / `adamakmalafr-stack@users.noreply.github.com`.
 
 ## Current Status
 
-- **v2 working & pushed** (commit cfafa22): multi-item order form with cookie
-  info/allergen toggles and +/− qty buttons, zone-based delivery fees, pickup
-  address display, review step, payment page (card/DuitNow QR demo), receipt,
-  seller dashboard with ingredient tally, delivery flags, payment method, and
-  status dropdown. Tested end-to-end with curl (order → pay → dashboard →
-  status change); test database deleted afterwards.
+- **v3 working & pushed** (commit eb43d85): everything from v2 plus seller
+  dashboard departments, revenue split page, recipes manager with per-jar
+  ingredient costs, batch/weekly ingredient calculator, and dedicated
+  orders/deliveries pages with status dropdowns. Tested end-to-end with curl
+  (order flow, all dashboard routes, calculator math verified: 10 Almond
+  London + 5 Semperit → correct gram totals and RM cost); test database
+  deleted afterwards.
 - Server runs via `python app.py` on `http://127.0.0.1:5000`
   (debug mode auto-reloads on code changes).
 
@@ -49,8 +64,13 @@
 
 1. Real cookie photos (replace emoji placeholder frames).
 2. Real DuitNow QR generation (needs the seller's DuitNow merchant info).
-3. Delivery date planning (pickup/delivery schedule for the seller).
-4. Online deployment so teammates can access the app (currently localhost only).
+3. WhatsApp seller notification (demo `wa.me` version; system-sent version
+   needs WhatsApp Business API + gateway webhook for real payment proof).
+4. Email receipts for customers (needs email field on the form + email API).
+5. Delivery date planning (pickup/delivery schedule for the seller).
+6. Online deployment so teammates can access the app (currently localhost only).
+7. Postcode validation (Malaysian postcode dataset/state ranges) and phone
+   number validation (`phonenumbers` library) — explained to owner, not built.
 
 ## Knowledge for New Sessions
 
