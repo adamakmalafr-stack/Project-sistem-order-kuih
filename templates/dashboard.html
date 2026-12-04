@@ -15,6 +15,12 @@
     .stat .num { font-size: 28px; font-weight: bold; color: #b3560e; }
     .badge { background: #e88; color: #fff; padding: 2px 8px; border-radius: 6px; font-size: 12px; }
     .badge.pickup { background: #4a4; }
+    .badge.paid { background: #2e7d32; }
+    .badge.baking { background: #b3560e; }
+    .badge.ready { background: #1565c0; }
+    .badge.baru { background: #888; }
+    form.inline { display: inline; }
+    select { padding: 4px; border-radius: 6px; }
   </style>
 </head>
 <body>
@@ -22,8 +28,8 @@
 
   <div class="stats">
     <div class="stat"><div class="num">{{ orders|length }}</div>Pesanan / Orders</div>
-    <div class="stat"><div class="num">RM {{ "%.2f"|format(grand_total) }}</div>Jumlah Duit / Revenue</div>
-    <div class="stat"><div class="num">{{ delivery_count }}</div>Pesanan Penghantaran / Deliveries</div>
+    <div class="stat"><div class="num">RM {{ "%.2f"|format(grand_total) }}</div>Duit Masuk / Revenue</div>
+    <div class="stat"><div class="num">{{ delivery_count }}</div>Penghantaran / Deliveries</div>
   </div>
 
   <div class="card">
@@ -41,15 +47,26 @@
     <h2>📋 Semua Pesanan / All Orders</h2>
     {% for o in orders %}
       <h3>Pesanan / Order #{{ o['id'] }} — {{ o['customer_name'] }}
-        <span class="badge {{ o['method'] }}">{{ 'PENGHANTARAN / DELIVERY' if o['method'] == 'delivery' else 'AMBIL / PICKUP' }}</span></h3>
-      <p>📞 {{ o['phone'] }} — RM {{ "%.2f"|format(o['total']) }}
-      {% if o['method'] == 'delivery' %}<br>📍 {{ o['address'] }}, {{ o['postcode'] }}{% endif %}</p>
+        <span class="badge {{ o['method'] }}">{{ 'PENGHANTARAN / DELIVERY' if o['method'] == 'delivery' else 'AMBIL / PICKUP' }}</span>
+        <span class="badge {{ o['status'] }}">{{ o['status']|upper }}</span></h3>
+      <p>📞 {{ o['phone'] }} — RM {{ "%.2f"|format(o['total']) }} —
+         {{ 'Kad / Card' if o['payment_method'] == 'card' else 'DuitNow QR' }}
+      {% if o['method'] == 'delivery' %}<br>📍 {{ o['address'] }}, {{ o['postcode'] }} ({{ 'Semenanjung' if o['zone'] == 'semenanjung' else 'Borneo' }}){% endif %}</p>
+      <form method="post" action="{{ url_for('update_status', order_id=o['id']) }}" class="inline">
+        <label>Status:</label>
+        <select name="status" onchange="this.form.submit()">
+          {% for s in statuses %}
+          <option value="{{ s }}" {% if s == o['status'] %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </form>
       <table>
         <tr><th>Kuih / Cookie</th><th>Kuantiti / Qty</th></tr>
         {% for i in items_by_order.get(o['id'], []) %}
         <tr><td>{{ i['product'] }}</td><td>{{ i['quantity'] }}</td></tr>
         {% endfor %}
       </table>
+      <hr>
     {% endfor %}
   </div>
 </body>

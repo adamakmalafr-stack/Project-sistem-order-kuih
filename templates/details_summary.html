@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <title>Semak Pesanan / Review Order</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #fff7ec; color: #3d2b1f; max-width: 640px; margin: 0 auto; padding: 20px; }
+    .card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    h1 { color: #b3560e; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
+    th { color: #b3560e; }
+    .summary-line { display: flex; justify-content: space-between; padding: 6px 0; }
+    .total-line { font-size: 19px; font-weight: bold; color: #b3560e; border-top: 2px solid #f0e6d8; padding-top: 10px; margin-top: 6px; }
+    .big-btn { background: #b3560e; color: #fff; border: none; padding: 14px 28px; border-radius: 8px; font-size: 17px; cursor: pointer; margin-top: 16px; width: 100%; }
+    .big-btn:hover { background: #94450a; }
+    .big-btn.secondary { background: #fff; color: #b3560e; border: 2px solid #b3560e; }
+    a { color: #b3560e; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>📋 Semak Pesanan / Review Your Order</h1>
+
+    <h3>Kuih / Cookies</h3>
+    <table>
+      <tr><th>Kuih / Cookie</th><th>Kuantiti / Qty</th><th>Harga Unit</th><th>Jumlah</th></tr>
+      {% for i in draft['items'] %}
+      <tr>
+        <td>{{ i['product'] }}</td>
+        <td>{{ i['qty'] }}</td>
+        <td>RM {{ "%.2f"|format(i['unit_price']) }}</td>
+        <td>RM {{ "%.2f"|format(i['qty'] * i['unit_price']) }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <h3>Penghantaran / Delivery</h3>
+    {% if draft['details']['method'] == 'delivery' %}
+      <p><strong>Kaedah / Method:</strong> Penghantaran / Delivery<br>
+         <strong>Zon / Zone:</strong> {{ 'Semenanjung Malaysia' if draft['details']['zone'] == 'semenanjung' else 'Borneo (Sabah/Sarawak)' }}<br>
+         <strong>Alamat / Address:</strong> {{ draft['details']['address'] }}, {{ draft['details']['postcode'] }}</p>
+    {% else %}
+      <p><strong>Kaedah / Method:</strong> Ambil sendiri / Self pickup<br>
+         <strong>Alamat pickup / Pickup address:</strong> {{ pickup_address }}</p>
+    {% endif %}
+
+    <p><strong>Nama / Name:</strong> {{ draft['details']['name'] }}<br>
+       <strong>Telefon / Phone:</strong> {{ draft['details']['phone'] }}</p>
+
+    <div class="summary-line"><span>Subtotal</span><span>RM {{ "%.2f"|format(draft['subtotal']) }}</span></div>
+    {% if draft['fee'] > 0 %}
+    <div class="summary-line"><span>Yuran Penghantaran / Delivery fee</span><span>RM {{ "%.2f"|format(draft['fee']) }}</span></div>
+    {% endif %}
+    <div class="summary-line total-line"><span>Jumlah / Total</span><span>RM {{ "%.2f"|format(draft['total']) }}</span></div>
+
+    <form method="post" action="{{ url_for('payment') }}">
+      <button type="submit" class="big-btn">Bayar Sekarang / Pay Now →</button>
+    </form>
+    <a href="{{ url_for('order_form') }}"><button type="button" class="big-btn secondary">← Kembali / Go back</button></a>
+  </div>
+</body>
+</html>

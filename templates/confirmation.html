@@ -10,24 +10,29 @@
     table { width: 100%; border-collapse: collapse; }
     th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
     .total { font-size: 20px; font-weight: bold; color: #b3560e; }
+    .badge { background: #2e7d32; color: #fff; padding: 3px 10px; border-radius: 6px; font-size: 13px; }
     a { color: #b3560e; }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>✅ Terima kasih! / Thank you!</h1>
-    <p>Pesanan #{{ order['id'] }} telah diterima. / Your order #{{ order['id'] }} has been received.</p>
+    <p>Pesanan #{{ order['id'] }} telah diterima dan dibayar. / Order #{{ order['id'] }} has been received and paid. <span class="badge">PAID ✓</span></p>
 
     <h3>Butiran / Details</h3>
     <p><strong>Nama / Name:</strong> {{ order['customer_name'] }}<br>
        <strong>Telefon / Phone:</strong> {{ order['phone'] }}<br>
-       <strong>Kaedah / Method:</strong> {{ 'Penghantaran / Delivery' if order['method'] == 'delivery' else 'Ambil sendiri / Pickup' }}
-       {% if order['method'] == 'delivery' %}<br>
-       <strong>Alamat / Address:</strong> {{ order['address'] }}, {{ order['postcode'] }}
-       {% endif %}</p>
+       <strong>Kaedah / Method:</strong>
+       {% if order['method'] == 'delivery' %}
+         Penghantaran / Delivery ({{ 'Semenanjung' if order['zone'] == 'semenanjung' else 'Borneo' }})<br>
+         <strong>Alamat / Address:</strong> {{ order['address'] }}, {{ order['postcode'] }}
+       {% else %}
+         Ambil sendiri / Pickup
+       {% endif %}<br>
+       <strong>Pembayaran / Payment:</strong> {{ 'Kad Debit / Debit Card' if order['payment_method'] == 'card' else 'DuitNow QR' }}</p>
 
     <table>
-      <tr><th>Kuih / Cookie</th><th>Kuantiti / Qty</th><th>Harga Unit / Unit Price</th><th>Jumlah / Subtotal</th></tr>
+      <tr><th>Kuih / Cookie</th><th>Kuantiti / Qty</th><th>Harga Unit</th><th>Jumlah</th></tr>
       {% for i in items %}
       <tr>
         <td>{{ i['product'] }}</td>
@@ -38,12 +43,8 @@
       {% endfor %}
     </table>
 
-    {% if order['method'] == 'delivery' %}
-      <p>Penghantaran / Delivery fee: RM {{ "%.2f"|format(delivery_fee) }}</p>
-    {% endif %}
     <p class="total">Jumlah Keseluruhan / Total: RM {{ "%.2f"|format(order['total']) }}</p>
 
-    <p>Sila hubungi penjual untuk pembayaran. / Please contact the seller for payment.</p>
     <a href="{{ url_for('order_form') }}">← Buat pesanan lain / Place another order</a>
   </div>
 </body>

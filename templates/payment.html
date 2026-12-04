@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <title>Bayaran / Payment</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #fff7ec; color: #3d2b1f; max-width: 640px; margin: 0 auto; padding: 20px; }
+    .card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    h1 { color: #b3560e; }
+    .pay-option { border: 2px solid #f0e6d8; border-radius: 10px; padding: 16px; margin-top: 12px; cursor: pointer; }
+    .pay-option:has(input:checked) { border-color: #b3560e; background: #fdf3e3; }
+    .pay-option label { display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 16px; margin: 0; cursor: pointer; }
+    .pay-body { display: none; margin-top: 14px; }
+    .pay-option:has(input:checked) .pay-body { display: block; }
+    input[type="text"] { width: 100%; padding: 8px; box-sizing: border-box; margin-top: 4px; }
+    .qr-frame { width: 220px; height: 220px; margin: 10px auto; border: 2px dashed #b3560e; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fdf3e3; text-align: center; }
+    .qr-frame .qr-art { font-size: 56px; line-height: 1.1; letter-spacing: 4px; }
+    .total-line { font-size: 19px; font-weight: bold; color: #b3560e; }
+    .big-btn { background: #b3560e; color: #fff; border: none; padding: 14px 28px; border-radius: 8px; font-size: 17px; cursor: pointer; margin-top: 16px; width: 100%; }
+    .big-btn:hover { background: #94450a; }
+    .hint { color: #7a6a5c; font-size: 13px; }
+    .demo-note { background: #fff3cd; border: 1px solid #e6c860; border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-bottom: 14px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>💳 Bayaran / Payment</h1>
+
+    <div class="demo-note">⚠ Mod demo / Demo mode — tiada wang sebenar diterima. / No real money is processed.</div>
+
+    <p>Jumlah untuk dibayar / Amount to pay: <span class="total-line">RM {{ "%.2f"|format(draft['total']) }}</span></p>
+
+    <form method="post" action="{{ url_for('pay') }}">
+      <div class="pay-option">
+        <label>
+          <input type="radio" name="payment_method" value="card" checked onchange="">
+          💳 Kad Debit / Debit Card
+        </label>
+        <div class="pay-body">
+          <label style="margin-top:8px; font-weight:600;">Nombor Kad / Card Number</label>
+          <input type="text" placeholder="0000 0000 0000 0000">
+          <label style="margin-top:8px; font-weight:600;">Tarikh Luput / Expiry (MM/YY)</label>
+          <input type="text" placeholder="MM/YY">
+          <label style="margin-top:8px; font-weight:600;">CVV</label>
+          <input type="text" placeholder="123">
+          <p class="hint">Contoh sahaja — maklumat kad tidak disimpan. / Demo only — card details are not stored.</p>
+        </div>
+      </div>
+
+      <div class="pay-option">
+        <label>
+          <input type="radio" name="payment_method" value="duitnow">
+          📱 DuitNow QR
+        </label>
+        <div class="pay-body">
+          <div class="qr-frame">
+            <div>EXAMPLE QR</div>
+            <div class="qr-art">▚▞▚▞<br>▞▚▞▚<br>▚▞▚▞</div>
+            <div style="font-size:12px; margin-top:8px;">Imej QR contoh / Sample QR image</div>
+          </div>
+          <p class="hint">Imbas menggunakan app perbankan anda. / Scan with your banking app.<br>
+          (QR sebenar akan dijana dengan Maklumat Perniagaan DuitNow kelak / real QR generation comes later)</p>
+        </div>
+      </div>
+
+      <button type="submit" class="big-btn">Sah & Bayar / Confirm & Pay</button>
+    </form>
+  </div>
+</body>
+</html>
