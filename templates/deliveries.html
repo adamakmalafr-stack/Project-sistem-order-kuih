@@ -1,0 +1,39 @@
+{% extends "seller_base.html" %}
+{% block title %}Penghantaran / Deliveries{% endblock %}
+{% block nav_deliveries %}active{% endblock %}
+{% block content %}
+  <div class="stats">
+    <div class="stat"><div class="num">{{ deliveries|length }}</div><div class="lbl">Jumlah Penghantaran / Total Deliveries</div></div>
+    <div class="stat"><div class="num">{{ zones['semenanjung'] }}</div><div class="lbl">Semenanjung (RM5)</div></div>
+    <div class="stat"><div class="num">{{ zones['borneo'] }}</div><div class="lbl">Borneo (RM10)</div></div>
+  </div>
+
+  <div class="card">
+    <h2>🚚 Senarai Penghantaran / Delivery List</h2>
+    {% if not deliveries %}
+      <p>Tiada pesanan penghantaran lagi. / No delivery orders yet.</p>
+    {% endif %}
+    {% for o in deliveries %}
+      <h3>Pesanan / Order #{{ o['id'] }} — {{ o['customer_name'] }}
+        <span class="badge {{ o['status'] }}">{{ o['status']|upper }}</span></h3>
+      <p>📍 <strong>{{ o['address'] }}, {{ o['postcode'] }}</strong> ({{ 'Semenanjung' if o['zone'] == 'semenanjung' else 'Borneo' }})<br>
+         📞 {{ o['phone'] }} — RM {{ "%.2f"|format(o['total']) }}</p>
+      <form method="post" action="{{ url_for('update_status', order_id=o['id']) }}" class="inline">
+        <input type="hidden" name="back" value="{{ url_for('deliveries_page') }}">
+        <label>Status:</label>
+        <select name="status" onchange="this.form.submit()">
+          {% for s in statuses %}
+          <option value="{{ s }}" {% if s == o['status'] %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </form>
+      <table>
+        <tr><th>Kuih / Cookie</th><th>Kuantiti / Qty</th></tr>
+        {% for i in items_by_order.get(o['id'], []) %}
+        <tr><td>{{ i['product'] }}</td><td>{{ i['quantity'] }}</td></tr>
+        {% endfor %}
+      </table>
+      <hr>
+    {% endfor %}
+  </div>
+{% endblock %}

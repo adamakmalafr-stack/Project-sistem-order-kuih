@@ -1,0 +1,54 @@
+{% extends "seller_base.html" %}
+{% block title %}Resipi / Recipes{% endblock %}
+{% block nav_recipes %}active{% endblock %}
+{% block content %}
+  <div class="card">
+    <h2>📖 Resipi Setiap Bekas / Recipe Per Jar</h2>
+    <p>Masukkan bahan untuk <strong>satu bekas</strong> setiap kuih. Unit kos = harga RM bagi setiap unit ukuran
+    (cth. RM0.06 bagi setiap gram mentega). / Enter ingredients for <strong>one jar</strong> of each cookie.
+    Unit cost = RM price per unit of measurement (e.g. RM0.06 per gram of butter).</p>
+
+    {% for product, items in by_product.items() %}
+      <h3>{{ product }} <span class="hint">— kos bahan / ingredient cost: RM {{ "%.2f"|format(cost_by_product[product]) }} / bekas</span></h3>
+      <table>
+        <tr><th>Bahan / Ingredient</th><th>Setiap Bekas / Per Jar</th><th>Kos Unit / Unit Cost (RM)</th><th>Kos / Cost per Jar</th><th></th></tr>
+        {% for i in items %}
+        <tr>
+          <td>{{ i['ingredient'] }}</td>
+          <td>{{ i['per_jar'] }}</td>
+          <td>{{ "%.3f"|format(i['unit_cost']) }}</td>
+          <td>RM {{ "%.2f"|format(i['per_jar'] * i['unit_cost']) }}</td>
+          <td>
+            <form method="post" action="{{ url_for('delete_recipe_item', item_id=i['id']) }}" class="inline">
+              <button type="submit" class="btn small danger">✕</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+    {% endfor %}
+
+    <h3 style="margin-top:24px;">➕ Tambah Bahan / Add Ingredient</h3>
+    <form method="post" action="{{ url_for('add_recipe_item') }}">
+      <p>
+        <label>Kuih / Cookie:</label>
+        <select name="product">
+          {% for name in products %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
+        </select>
+      </p>
+      <p>
+        <label>Nama bahan / Ingredient name:</label>
+        <input type="text" name="ingredient" placeholder="cth. Mentega (g)" required>
+      </p>
+      <p>
+        <label>Kuantiti setiap bekas / Quantity per jar:</label>
+        <input type="text" name="per_jar" placeholder="cth. 30" required>
+      </p>
+      <p>
+        <label>Kos unit / Unit cost (RM per unit):</label>
+        <input type="text" name="unit_cost" placeholder="cth. 0.06" required>
+      </p>
+      <button type="submit" class="btn">Tambah / Add</button>
+    </form>
+  </div>
+{% endblock %}

@@ -54,6 +54,9 @@ PAYMENT_METHODS = {"card": "Kad Debit / Debit Card", "duitnow": "DuitNow QR"}
 
 ORDER_STATUSES = ["baru", "paid", "baking", "ready"]
 
+# Share of the selling price paid to helpers (constant per business decision).
+WORKER_SALARY_RATE = 0.15
+
 
 def get_db():
     if "db" not in g:
@@ -88,8 +91,57 @@ def get_db():
             )
             """
         )
+        g.db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS recipe_items (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                product TEXT NOT NULL,
+                ingredient TEXT NOT NULL,
+                per_jar REAL NOT NULL,         -- quantity per single jar/container
+                unit_cost REAL NOT NULL        -- RM per unit of measurement
+            )
+            """
+        )
         g.db.commit()
+        seed_recipes(g.db)
     return g.db
+
+
+def seed_recipes(db):
+    """Insert example recipes once so the calculator works out of the box."""
+    if db.execute("SELECT COUNT(*) FROM recipe_items").fetchone()[0] > 0:
+        return
+    examples = {
+        "Kuih Raya Almond London": [
+            ("Almond (g)", 12, 0.09), ("Coklat masak (g)", 40, 0.05),
+            ("Tepung gandum (g)", 25, 0.004), ("Mentega (g)", 15, 0.06),
+            ("Telur (biji)", 0.2, 0.65),
+        ],
+        "Chocolate Chip Cookies": [
+            ("Tepung gandum (g)", 60, 0.004), ("Mentega (g)", 30, 0.06),
+            ("Cip coklat (g)", 35, 0.045), ("Gula perang (g)", 25, 0.005),
+            ("Telur (biji)", 0.25, 0.65),
+        ],
+        "Pineapple Tarts (Nanas Golok)": [
+            ("Tepung gandum (g)", 45, 0.004), ("Mentega (g)", 30, 0.06),
+            ("Serat nanas (g)", 40, 0.025), ("Telur (biji)", 0.3, 0.65),
+        ],
+        "Semperit": [
+            ("Tepung jagung (g)", 55, 0.006), ("Mentega (g)", 35, 0.06),
+            ("Gula icing (g)", 15, 0.008), ("Telur (biji)", 0.2, 0.65),
+        ],
+        "Kuih Sugee": [
+            ("Gandum suji (g)", 50, 0.008), ("Mentega (g)", 30, 0.06),
+            ("Almond (g)", 8, 0.09), ("Gula icing (g)", 15, 0.008),
+        ],
+    }
+    for product, rows in examples.items():
+        db.executemany(
+            "INSERT INTO recipe_items (product, ingredient, per_jar, unit_cost)"
+            " VALUES (?, ?, ?, ?)",
+            [(product, ing, per, cost) for ing, per, cost in rows],
+        )
+    db.commit()
 
 
 @app.teardown_appcontext
@@ -236,21 +288,92 @@ def dashboard():
     orders = db.execute(
         "SELECT * FROM orders ORDER BY created_at DESC, id DESC"
     ).fetchall()
+    grand_total = sum(o["total"] for o in orders)
+    delivery_count = sum(1 for o in orders if o["method"] == "delivery")
     items = db.execute(
         """SELECT product, SUM(quantity) AS total_qty, COUNT(*) AS order_count
            FROM order_items GROUP BY product ORDER BY total_qty DESC"""
+    ).fetchall()
+    return render_template("dashboard.html", orders=orders, items=items,
+                           grand_total=grand_total,
+                           delivery_count=delivery_count)
+
+
+def revenue_split():
+    """Split paid revenue into ingredient procurement, salary, and profit."""
+    db = get_db()
+    order_items = db.execute(
+        """SELECT oi.product, oi.quantity, oi.unit_price FROM order_items oi
+           JOIN orders o ON o.id = oi.order_id"""
+    ).fetchall()
+    ingredient_cost = 0.0
+    sales = 0.0
+    for it in order_items:
+        sales += it["quantity"] * it["unit_price"]
+        rows = db.execute(
+            "SELECT per_jar, unit_cost FROM recipe_items WHERE product = ?",
+            (it["product"],),
+        ).fetchall()
+        for r in rows:
+            ingredient_cost += it["quantity"] * r["per_jar"] * r["unit_cost"]
+    salary = sales * WORKER_SALARY_RATE
+    # Delivery fees collected are not product sales: exclude from salary base
+    # but count them in revenue paid by customers.
+    fees = db.execute(
+        "SELECT COALESCE(SUM(total - (SELECT COALESCE(SUM(quantity*unit_price),0)"
+        " FROM order_items oi WHERE oi.order_id = orders.id)), 0) FROM orders"
+    ).fetchone()[0]
+    revenue = sales + fees
+    profit = revenue - ingredient_cost - salary
+    return {
+        "revenue": revenue, "sales": sales, "fees": fees,
+        "ingredient_cost": ingredient_cost, "salary": salary,
+        "profit": profit, "order_count": db.execute(
+            "SELECT COUNT(*) FROM orders").fetchone()[0],
+    }
+
+
+@app.route("/dashboard/revenue")
+def revenue_page():
+    return render_template("revenue.html", split=revenue_split(),
+                           worker_rate=int(WORKER_SALARY_RATE * 100))
+
+
+@app.route("/dashboard/orders")
+def orders_page():
+    db = get_db()
+    orders = db.execute(
+        "SELECT * FROM orders ORDER BY created_at DESC, id DESC"
     ).fetchall()
     all_items = db.execute("SELECT * FROM order_items").fetchall()
     items_by_order = {}
     for it in all_items:
         items_by_order.setdefault(it["order_id"], []).append(it)
-    grand_total = sum(o["total"] for o in orders)
-    delivery_count = sum(1 for o in orders if o["method"] == "delivery")
-    return render_template("dashboard.html", orders=orders, items=items,
+    return render_template("orders_page.html", orders=orders,
                            items_by_order=items_by_order,
-                           statuses=ORDER_STATUSES,
-                           grand_total=grand_total,
-                           delivery_count=delivery_count)
+                           statuses=ORDER_STATUSES)
+
+
+@app.route("/dashboard/deliveries")
+def deliveries_page():
+    db = get_db()
+    deliveries = db.execute(
+        "SELECT * FROM orders WHERE method = 'delivery'"
+        " ORDER BY created_at DESC, id DESC"
+    ).fetchall()
+    all_items = db.execute(
+        "SELECT oi.* FROM order_items oi JOIN orders o ON o.id = oi.order_id"
+        " WHERE o.method = 'delivery'"
+    ).fetchall()
+    items_by_order = {}
+    for it in all_items:
+        items_by_order.setdefault(it["order_id"], []).append(it)
+    zones = {"semenanjung": 0, "borneo": 0}
+    for d in deliveries:
+        if d["zone"] in zones:
+            zones[d["zone"]] += 1
+    return render_template("deliveries.html", deliveries=deliveries,
+                           items_by_order=items_by_order, zones=zones)
 
 
 @app.route("/dashboard/status/<int:order_id>", methods=["POST"])
@@ -261,7 +384,89 @@ def update_status(order_id):
         db.execute("UPDATE orders SET status = ? WHERE id = ?",
                    (status, order_id))
         db.commit()
-    return redirect(url_for("dashboard"))
+    return redirect(request.form.get("back", url_for("dashboard")))
+
+
+@app.route("/dashboard/recipes")
+def recipes_page():
+    db = get_db()
+    rows = db.execute(
+        "SELECT * FROM recipe_items ORDER BY product, ingredient"
+    ).fetchall()
+    by_product = {}
+    for r in rows:
+        by_product.setdefault(r["product"], []).append(r)
+    cost_by_product = {
+        p: sum(i["per_jar"] * i["unit_cost"] for i in items)
+        for p, items in by_product.items()
+    }
+    return render_template("recipes.html", by_product=by_product,
+                           cost_by_product=cost_by_product,
+                           products=PRODUCTS)
+
+
+@app.route("/dashboard/recipes/add", methods=["POST"])
+def add_recipe_item():
+    product = request.form.get("product", "").strip()
+    ingredient = request.form.get("ingredient", "").strip()
+    per_jar = request.form.get("per_jar", "0")
+    unit_cost = request.form.get("unit_cost", "0")
+    if product in PRODUCTS and ingredient:
+        try:
+            db = get_db()
+            db.execute(
+                "INSERT INTO recipe_items (product, ingredient, per_jar, unit_cost)"
+                " VALUES (?, ?, ?, ?)",
+                (product, ingredient, float(per_jar), float(unit_cost)),
+            )
+            db.commit()
+        except ValueError:
+            pass
+    return redirect(url_for("recipes_page"))
+
+
+@app.route("/dashboard/recipes/delete/<int:item_id>", methods=["POST"])
+def delete_recipe_item(item_id):
+    db = get_db()
+    db.execute("DELETE FROM recipe_items WHERE id = ?", (item_id,))
+    db.commit()
+    return redirect(url_for("recipes_page"))
+
+
+@app.route("/dashboard/calculator", methods=["GET", "POST"])
+def calculator_page():
+    db = get_db()
+    rows = db.execute("SELECT * FROM recipe_items").fetchall()
+    by_product = {}
+    for r in rows:
+        by_product.setdefault(r["product"], []).append(r)
+
+    result = None
+    if request.method == "POST":
+        mode = request.form.get("mode", "batch")
+        # Gather quantities entered per product.
+        qtys = {}
+        for product in PRODUCTS:
+            q = request.form.get(f"calc_{product}", "0").strip()
+            if q.isdigit() and int(q) > 0:
+                qtys[product] = int(q)
+        # Aggregate totals across all products selected.
+        totals = {}
+        total_cost = 0.0
+        for product, jars in qtys.items():
+            for r in by_product.get(product, []):
+                key = r["ingredient"]
+                amount = jars * r["per_jar"]
+                totals[key] = totals.get(key, 0.0) + amount
+                total_cost += amount * r["unit_cost"]
+        result = {
+            "mode": mode,
+            "qtys": qtys,
+            "totals": sorted(totals.items()),
+            "total_cost": total_cost,
+        }
+    return render_template("calculator.html", by_product=by_product,
+                           products=PRODUCTS, result=result)
 
 
 if __name__ == "__main__":

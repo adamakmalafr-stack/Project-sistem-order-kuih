@@ -1,0 +1,40 @@
+{% extends "seller_base.html" %}
+{% block title %}Kalkulator / Calculator{% endblock %}
+{% block nav_calc %}active{% endblock %}
+{% block content %}
+  <div class="card">
+    <h2>🧮 Kalkulator Bahan / Ingredient Calculator</h2>
+    <p>Masukkan bilangan bekas untuk setiap kuih — kira sekali gus untuk batch hari ini atau rancangan mingguan.
+    / Enter how many jars of each cookie — calculate a single batch or a weekly plan at once.</p>
+
+    <form method="post">
+      <table>
+        <tr><th>Kuih / Cookie</th><th>Bilangan Bekas / Number of Jars</th></tr>
+        {% for name in products %}
+        <tr>
+          <td>{{ name }}</td>
+          <td><input type="number" name="calc_{{ name }}" min="0" value="0" style="width:90px;"></td>
+        </tr>
+        {% endfor %}
+      </table>
+      <p class="hint">Tip: untuk rancangan mingguan, jumlahkan pesanan 7 hari dalam kuantiti di atas. /
+      Tip: for a weekly plan, sum the coming week's orders into the quantities above.</p>
+      <button type="submit" class="btn">Kira / Calculate</button>
+    </form>
+  </div>
+
+  {% if result %}
+  <div class="card">
+    <h2>📝 Senarai Beli / Shopping List ({{ 'mingguan / weekly' if result['mode'] == 'weekly' else 'batch' }})</h2>
+    <table>
+      <tr><th>Bahan / Ingredient</th><th>Jumlah Diperlukan / Total Needed</th></tr>
+      {% for ing, amount in result['totals'] %}
+      <tr><td>{{ ing }}</td><td><strong>{{ "%.1f"|format(amount) }}</strong></td></tr>
+      {% endfor %}
+    </table>
+    <p style="font-size:18px;">Jumlah kos bahan / Total ingredient cost:
+      <strong style="color:#b3560e;">RM {{ "%.2f"|format(result['total_cost']) }}</strong></p>
+    <p class="hint">Anggaran ini berdasarkan resipi dalam 📖 Resipi. / Based on the recipes saved in the Recipes page.</p>
+  </div>
+  {% endif %}
+{% endblock %}

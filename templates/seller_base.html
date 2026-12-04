@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Dashboard Penjual{% endblock %} / Seller</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; color: #222; max-width: 900px; margin: 0 auto; padding: 20px; }
+    h1 { color: #b3560e; }
+    .card { background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
+    th { color: #b3560e; }
+    .stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+    .stat { background: #fff7ec; border-radius: 10px; padding: 16px 24px; flex: 1; text-align: center; display: block; color: inherit; text-decoration: none; cursor: pointer; transition: transform .1s; }
+    .stat:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.12); }
+    .stat .num { font-size: 28px; font-weight: bold; color: #b3560e; }
+    .stat .lbl { color: #7a6a5c; font-size: 13px; margin-top: 4px; }
+    .badge { background: #e88; color: #fff; padding: 2px 8px; border-radius: 6px; font-size: 12px; }
+    .badge.pickup { background: #4a4; }
+    .badge.paid { background: #2e7d32; }
+    .badge.baking { background: #b3560e; }
+    .badge.ready { background: #1565c0; }
+    .badge.baru { background: #888; }
+    form.inline { display: inline; }
+    select { padding: 4px; border-radius: 6px; }
+    input[type="text"], input[type="number"] { padding: 6px; border-radius: 6px; border: 1px solid #ccc; }
+    .btn { background: #b3560e; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; }
+    .btn.small { padding: 4px 10px; font-size: 13px; }
+    .btn.danger { background: #c0392b; }
+    .hint { color: #7a6a5c; font-size: 13px; }
+    nav.dept { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    nav.dept a { background: #fff; border: 1px solid #e0d5c5; border-radius: 8px; padding: 8px 14px; color: #b3560e; text-decoration: none; font-weight: 600; }
+    nav.dept a.active { background: #b3560e; color: #fff; border-color: #b3560e; }
+  </style>
+</head>
+<body>
+  <h1>📊 Dashboard Penjual / Seller Dashboard</h1>
+  <nav class="dept">
+    <a href="{{ url_for('dashboard') }}" class="{% block nav_home %}{% endblock %}🏠 Utama / Home</a>
+    <a href="{{ url_for('revenue_page') }}" class="{% block nav_revenue %}{% endblock %}💰 Revenue</a>
+    <a href="{{ url_for('orders_page') }}" class="{% block nav_orders %}{% endblock %}📋 Pesanan / Orders</a>
+    <a href="{{ url_for('deliveries_page') }}" class="{% block nav_deliveries %}{% endblock %}🚚 Penghantaran / Deliveries</a>
+    <a href="{{ url_for('recipes_page') }}" class="{% block nav_recipes %}{% endblock %}📖 Resipi / Recipes</a>
+    <a href="{{ url_for('calculator_page') }}" class="{% block nav_calc %}{% endblock %}🧮 Kalkulator / Calculator</a>
+  </nav>
+  {% block content %}{% endblock %}
+</body>
+</html>
