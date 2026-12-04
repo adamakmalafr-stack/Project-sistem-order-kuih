@@ -36,12 +36,12 @@
 <body>
   <h1>📊 Dashboard Penjual / Seller Dashboard</h1>
   <nav class="dept">
-    <a href="{{ url_for('dashboard') }}" class="{% block nav_home %}{% endblock %}🏠 Utama / Home</a>
-    <a href="{{ url_for('revenue_page') }}" class="{% block nav_revenue %}{% endblock %}💰 Revenue</a>
-    <a href="{{ url_for('orders_page') }}" class="{% block nav_orders %}{% endblock %}📋 Pesanan / Orders</a>
-    <a href="{{ url_for('deliveries_page') }}" class="{% block nav_deliveries %}{% endblock %}🚚 Penghantaran / Deliveries</a>
-    <a href="{{ url_for('recipes_page') }}" class="{% block nav_recipes %}{% endblock %}📖 Resipi / Recipes</a>
-    <a href="{{ url_for('calculator_page') }}" class="{% block nav_calc %}{% endblock %}🧮 Kalkulator / Calculator</a>
+    <a href="{{ url_for('dashboard') }}" class="{% block nav_home %}{% endblock %}">🏠 Utama / Home</a>
+    <a href="{{ url_for('revenue_page') }}" class="{% block nav_revenue %}{% endblock %}">💰 Revenue</a>
+    <a href="{{ url_for('orders_page') }}" class="{% block nav_orders %}{% endblock %}">📋 Pesanan / Orders</a>
+    <a href="{{ url_for('deliveries_page') }}" class="{% block nav_deliveries %}{% endblock %}">🚚 Penghantaran / Deliveries</a>
+    <a href="{{ url_for('recipes_page') }}" class="{% block nav_recipes %}{% endblock %}">📖 Resipi / Recipes</a>
+    <a href="{{ url_for('calculator_page') }}" class="{% block nav_calc %}{% endblock %}">🧮 Kalkulator / Calculator</a>
   </nav>
   {% block content %}{% endblock %}
 </body>
