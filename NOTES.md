@@ -50,15 +50,17 @@
 
 ## Current Status
 
-- **v3 working & pushed** (commit eb43d85): everything from v2 plus seller
-  dashboard departments, revenue split page, recipes manager with per-jar
-  ingredient costs, batch/weekly ingredient calculator, and dedicated
-  orders/deliveries pages with status dropdowns. Tested end-to-end with curl
-  (order flow, all dashboard routes, calculator math verified: 10 Almond
-  London + 5 Semperit → correct gram totals and RM cost); test database
-  deleted afterwards.
+- **v3 working & pushed** (commit eb43d85, nav fix 6a4ea9f): everything from
+  v2 plus seller dashboard departments, revenue split page, recipes manager
+  with per-jar ingredient costs, batch/weekly ingredient calculator, and
+  dedicated orders/deliveries pages with status dropdowns. Tested end-to-end.
 - Server runs via `python app.py` on `http://127.0.0.1:5000`
   (debug mode auto-reloads on code changes).
+- **Public URL via ngrok tunnel:** ngrok installed (v3.39.13, authtoken saved),
+  tunnel started with `ngrok http 5000`. URL changes each restart — check
+  ngrok's local API: `curl http://127.0.0.1:4040/api/tunnels`. Site is online
+  only while laptop is on and both processes (Flask + ngrok) run. For a
+  permanent deployment, use a real host (PythonAnywhere/Render/Railway).
 
 ## Roadmap (agreed next features, not yet built)
 
