@@ -64,15 +64,36 @@
 
 ## Roadmap (agreed next features, not yet built)
 
-1. Real cookie photos (replace emoji placeholder frames).
-2. Real DuitNow QR generation (needs the seller's DuitNow merchant info).
-3. WhatsApp seller notification (demo `wa.me` version; system-sent version
+1. **Dashboard password gate (owner-approved, pending):** all `/dashboard`
+   routes are currently public — add a simple login (one password) before
+   submitting to judges. Owner asked to note this; build on request.
+2. **Option A — recipes as code (owner-approved, pending):** move seeded
+   recipe data into a `recipes.py` file so recipe edits are version-controlled
+   in the repo. Owner asked to note this; execute when owner calls for it.
+   (Context: dashboard recipe edits live in `orders.db`, which is git-ignored,
+   so they are NOT saved to GitHub.)
+3. Real cookie photos (replace emoji placeholder frames).
+4. Real DuitNow QR generation (needs the seller's DuitNow merchant info).
+5. WhatsApp seller notification (demo `wa.me` version; system-sent version
    needs WhatsApp Business API + gateway webhook for real payment proof).
-4. Email receipts for customers (needs email field on the form + email API).
-5. Delivery date planning (pickup/delivery schedule for the seller).
-6. Online deployment so teammates can access the app (currently localhost only).
-7. Postcode validation (Malaysian postcode dataset/state ranges) and phone
+6. Email receipts for customers (needs email field on the form + email API).
+7. Online deployment on a real host (ngrok tunnel is temporary and tied to
+   the owner's laptop; URL changes on restart).
+8. Postcode validation (Malaysian postcode dataset/state ranges) and phone
    number validation (`phonenumbers` library) — explained to owner, not built.
+
+## v4 Baking Calendar (added 2026-12-06)
+
+- `/dashboard/calendar`: two month grids (Jan-Feb 2027, `CALENDAR_MONTHS`
+  constant in app.py). Weekly rhythm: orders collected week N are baked week
+  N+1. Fri=buy ingredients, Sat=knead doughs, Sun-Tue=bake (one cookie type
+  per day), Wed=post OR extra baking, Thu=rest OR posting — the switch is
+  `BUSY_WEEK_ORDER_LIMIT = 20` (more than 20 orders collected the previous
+  week = busy week: Wed becomes extra baking, Thu becomes posting).
+- Tasks are auto-generated per week and stored in `calendar_tasks` table;
+  unticked tasks regenerate when order counts change, ticked tasks (done=1)
+  keep their text/state. Tick via the checkbox button on each day cell.
+- Week order counts derive from `orders.created_at` (Mon-Sun ISO weeks).
 
 ## Knowledge for New Sessions
 
