@@ -31,17 +31,19 @@
     nav.dept { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
     nav.dept a { background: #fff; border: 1px solid #e0d5c5; border-radius: 8px; padding: 8px 14px; color: #b3560e; text-decoration: none; font-weight: 600; }
     nav.dept a.active { background: #b3560e; color: #fff; border-color: #b3560e; }
+    {% block head_style %}{% endblock %}
   </style>
 </head>
 <body>
   <h1>📊 Dashboard Penjual / Seller Dashboard</h1>
-  <nav class="dept">
+    <nav class="dept">
     <a href="{{ url_for('dashboard') }}" class="{% block nav_home %}{% endblock %}">🏠 Utama / Home</a>
     <a href="{{ url_for('revenue_page') }}" class="{% block nav_revenue %}{% endblock %}">💰 Revenue</a>
     <a href="{{ url_for('orders_page') }}" class="{% block nav_orders %}{% endblock %}">📋 Pesanan / Orders</a>
     <a href="{{ url_for('deliveries_page') }}" class="{% block nav_deliveries %}{% endblock %}">🚚 Penghantaran / Deliveries</a>
     <a href="{{ url_for('recipes_page') }}" class="{% block nav_recipes %}{% endblock %}">📖 Resipi / Recipes</a>
     <a href="{{ url_for('calculator_page') }}" class="{% block nav_calc %}{% endblock %}">🧮 Kalkulator / Calculator</a>
+    <a href="{{ url_for('calendar_page') }}" class="{% block nav_calendar %}{% endblock %}">📅 Kalendar / Calendar</a>
   </nav>
   {% block content %}{% endblock %}
 </body>

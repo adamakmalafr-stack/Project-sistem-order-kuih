@@ -2,10 +2,14 @@
 
 Customer side: multi-item order form with allergen info, Semenanjung/Borneo
 delivery zones, and a payment step (debit card or DuitNow QR example).
-Seller side: dashboard that groups orders by cookie type for ingredient planning.
+Seller side: dashboard departments (revenue split, orders, deliveries,
+recipes, ingredient calculator) plus a 60-day baking calendar that turns the
+week's orders into next week's bake/post schedule with tickable tasks.
 """
+import calendar as calmod
 import secrets
 import sqlite3
+from datetime import date, timedelta
 from pathlib import Path
 
 from flask import Flask, g, redirect, render_template, request, session, url_for
@@ -57,6 +61,20 @@ ORDER_STATUSES = ["baru", "paid", "baking", "ready"]
 # Share of the selling price paid to helpers (constant per business decision).
 WORKER_SALARY_RATE = 0.15
 
+# Baking calendar: orders collected this week are baked next week.
+# Fixed weekly rhythm (weekday numbers: Mon=0 ... Sun=6):
+#   Friday    -> ingredient purchasing
+#   Saturday  -> knead doughs for the week
+#   Sun-Tue   -> baking days (one cookie type per day, more if needed)
+#   Wednesday -> posting day, UNLESS the week has more than
+#                BUSY_WEEK_ORDER_LIMIT orders, in which case Wednesday becomes
+#                an extra baking day and Thursday becomes posting day.
+#   Thursday  -> rest day (only when orders <= BUSY_WEEK_ORDER_LIMIT)
+BUSY_WEEK_ORDER_LIMIT = 20
+
+# The calendar model covers these two months (Jan-Feb, 60-day hackathon model).
+CALENDAR_MONTHS = [(2027, 1), (2027, 2)]
+
 
 def get_db():
     if "db" not in g:
@@ -99,6 +117,17 @@ def get_db():
                 ingredient TEXT NOT NULL,
                 per_jar REAL NOT NULL,         -- quantity per single jar/container
                 unit_cost REAL NOT NULL        -- RM per unit of measurement
+            )
+            """
+        )
+        g.db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS calendar_tasks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                task_date TEXT NOT NULL,       -- ISO date 'YYYY-MM-DD'
+                description TEXT NOT NULL,
+                done INTEGER DEFAULT 0,
+                UNIQUE(task_date, description)
             )
             """
         )
@@ -467,6 +496,149 @@ def calculator_page():
         }
     return render_template("calculator.html", by_product=by_product,
                            products=PRODUCTS, result=result)
+
+
+def week_order_counts():
+    """Count orders per ISO week (Mon-Sun) based on order creation date."""
+    db = get_db()
+    rows = db.execute(
+        "SELECT created_at, id FROM orders"
+    ).fetchall()
+    counts = {}
+    for r in rows:
+        # created_at format: 'YYYY-MM-DD HH:MM:SS'
+        try:
+            d = date.fromisoformat(r["created_at"][:10])
+        except ValueError:
+            continue
+        monday = d - timedelta(days=d.weekday())
+        counts[monday] = counts.get(monday, 0) + 1
+    return counts
+
+
+def tasks_for_date(day, week_counts):
+    """Build the task list for one calendar day from the weekly rhythm."""
+    tasks = []
+    weekday = day.weekday()  # Mon=0 ... Sun=6
+
+    # Orders collected during this Mon-Sun week (baked the FOLLOWING week).
+    collect_monday = day - timedelta(days=day.weekday())  # this week's Monday
+    bake_monday = collect_monday - timedelta(days=7)      # previous week's Monday
+    n_bake_week = week_counts.get(bake_monday, 0)    # orders to bake this week
+    n_collect_week = week_counts.get(collect_monday, 0)  # orders being collected
+
+    busy = n_bake_week > BUSY_WEEK_ORDER_LIMIT
+
+    if weekday == 4:  # Friday
+        tasks.append(f"🛒 Hari belanja bahan / Ingredient purchasing day "
+                     f"(untuk {n_bake_week} pesanan minggu lepas / for last week's {n_bake_week} orders)")
+    elif weekday == 5:  # Saturday
+        tasks.append(f"🥣 Uli doh / Knead dough day "
+                     f"(doh untuk minggu ini / dough for this week's bakes)")
+    elif weekday in (6, 0, 1):  # Sunday, Monday, Tuesday
+        tasks.append(f"🔥 Hari bakar / Baking day "
+                     f"(satu jenis kuih / one cookie type per day — {n_bake_week} pesanan / orders)")
+    elif weekday == 2:  # Wednesday
+        if busy:
+            tasks.append(f"🔥 Bakar tambahan / Extra baking day "
+                         f"(minggu sibuk: {n_bake_week} pesanan > {BUSY_WEEK_ORDER_LIMIT} / busy week)")
+        else:
+            tasks.append(f"📦 Hari post / Posting day "
+                         f"(hantar ke kurier & sedia ambil / courier runs & pickup handovers)")
+    elif weekday == 3:  # Thursday
+        if busy:
+            tasks.append(f"📦 Hari post / Posting day "
+                         f"(minggu sibuk — post hari ini / busy week — posting moved here)")
+        else:
+            tasks.append(f"😴 Hari rehat / Rest day "
+                         f"(layak sebab {n_bake_week} ≤ {BUSY_WEEK_ORDER_LIMIT} pesanan / "
+                         f"earned because {n_bake_week} ≤ {BUSY_WEEK_ORDER_LIMIT} orders)")
+
+    # Rest day is dropped when the week is busy — extra baking fills Wed/Thu gaps.
+    if busy and weekday == 3:
+        pass  # already replaced above
+    return tasks
+
+
+def ensure_week_tasks(day, week_counts):
+    """Sync the tasks for the whole week containing `day` with current data.
+
+    Task descriptions are regenerated from the weekly rhythm so order counts
+    stay accurate; ticked-off tasks (done=1) keep their text and state.
+    """
+    db = get_db()
+    monday = day - timedelta(days=day.weekday())
+    for i in range(7):
+        d = monday + timedelta(days=i)
+        generated = tasks_for_date(d, week_counts)
+        existing = db.execute(
+            "SELECT id, description, done FROM calendar_tasks WHERE task_date = ?",
+            (d.isoformat(),),
+        ).fetchall()
+        existing_descs = {r["description"] for r in existing if r["done"]}
+        for desc in generated:
+            if desc in existing_descs:
+                continue
+            # Replace any stale unticked task(s) for this day with current text.
+            db.execute("DELETE FROM calendar_tasks WHERE task_date = ? AND done = 0",
+                       (d.isoformat(),))
+            db.execute(
+                "INSERT INTO calendar_tasks (task_date, description) VALUES (?, ?)",
+                (d.isoformat(), desc),
+            )
+    db.commit()
+
+
+@app.route("/dashboard/calendar")
+def calendar_page():
+    db = get_db()
+    week_counts = week_order_counts()
+    today = date.today()
+
+    months = []
+    for year, month in CALENDAR_MONTHS:
+        matrix = calmod.Calendar(firstweekday=0).monthdayscalendar(year, month)
+        weeks = []
+        for wk in matrix:
+            row = []
+            for dnum in wk:
+                if dnum == 0:
+                    row.append(None)
+                    continue
+                d = date(year, month, dnum)
+                ensure_week_tasks(d, week_counts)
+                tasks = db.execute(
+                    "SELECT * FROM calendar_tasks WHERE task_date = ? ORDER BY id",
+                    (d.isoformat(),),
+                ).fetchall()
+                row.append({
+                    "date": d,
+                    "tasks": tasks,
+                    "done": all(t["done"] for t in tasks) if tasks else False,
+                    "is_today": d == today,
+                })
+            weeks.append(row)
+        months.append({
+            "name": f"{calmod.month_name[month]} {year}",
+            "weeks": weeks,
+        })
+
+    total_orders = sum(week_counts.values())
+    return render_template("calendar.html", months=months,
+                           busy_limit=BUSY_WEEK_ORDER_LIMIT,
+                           total_orders=total_orders)
+
+
+@app.route("/dashboard/calendar/tick/<int:task_id>", methods=["POST"])
+def tick_task(task_id):
+    db = get_db()
+    row = db.execute("SELECT done FROM calendar_tasks WHERE id = ?",
+                     (task_id,)).fetchone()
+    if row is not None:
+        db.execute("UPDATE calendar_tasks SET done = ? WHERE id = ?",
+                   (0 if row["done"] else 1, task_id))
+        db.commit()
+    return redirect(url_for("calendar_page"))
 
 
 if __name__ == "__main__":

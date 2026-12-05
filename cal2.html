@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <title>Kalendar / Calendar / Seller</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; color: #222; max-width: 900px; margin: 0 auto; padding: 20px; }
+    h1 { color: #b3560e; }
+    .card { background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
+    th { color: #b3560e; }
+    .stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+    .stat { background: #fff7ec; border-radius: 10px; padding: 16px 24px; flex: 1; text-align: center; display: block; color: inherit; text-decoration: none; cursor: pointer; transition: transform .1s; }
+    .stat:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.12); }
+    .stat .num { font-size: 28px; font-weight: bold; color: #b3560e; }
+    .stat .lbl { color: #7a6a5c; font-size: 13px; margin-top: 4px; }
+    .badge { background: #e88; color: #fff; padding: 2px 8px; border-radius: 6px; font-size: 12px; }
+    .badge.pickup { background: #4a4; }
+    .badge.paid { background: #2e7d32; }
+    .badge.baking { background: #b3560e; }
+    .badge.ready { background: #1565c0; }
+    .badge.baru { background: #888; }
+    form.inline { display: inline; }
+    select { padding: 4px; border-radius: 6px; }
+    input[type="text"], input[type="number"] { padding: 6px; border-radius: 6px; border: 1px solid #ccc; }
+    .btn { background: #b3560e; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; }
+    .btn.small { padding: 4px 10px; font-size: 13px; }
+    .btn.danger { background: #c0392b; }
+    .hint { color: #7a6a5c; font-size: 13px; }
+    nav.dept { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    nav.dept a { background: #fff; border: 1px solid #e0d5c5; border-radius: 8px; padding: 8px 14px; color: #b3560e; text-decoration: none; font-weight: 600; }
+    nav.dept a.active { background: #b3560e; color: #fff; border-color: #b3560e; }
+    
+  table.cal { table-layout: fixed; }
+  .cal th { text-align: center; font-size: 12px; }
+  .cal-cell { vertical-align: top; padding: 4px; height: 110px; background: #fffdf8; border: 1px solid #eee !important; }
+  .cal-cell.empty { background: #f4f4f4; }
+  .cal-cell.today { outline: 2px solid #b3560e; }
+  .cal-cell.alldone { background: #eaf7ea; }
+  .day-num { font-weight: bold; color: #b3560e; margin-bottom: 4px; }
+  .task-form { margin: 2px 0; }
+  button.task { width: 100%; text-align: left; font-size: 10px; line-height: 1.3; padding: 4px; border: 1px solid #e0d5c5; border-radius: 6px; background: #fff7ec; cursor: pointer; color: #3d2b1f; }
+  button.task.done { background: #d9f2d9; text-decoration: line-through; color: #2e7d32; border-color: #2e7d32; }
+  button.task:hover { background: #fdebd7; }
+
+  </style>
+</head>
+<body>
+  <h1>📊 Dashboard Penjual / Seller Dashboard</h1>
+    <nav class="dept">
+    <a href="/dashboard" class="">🏠 Utama / Home</a>
+    <a href="/dashboard/revenue" class="">💰 Revenue</a>
+    <a href="/dashboard/orders" class="">📋 Pesanan / Orders</a>
+    <a href="/dashboard/deliveries" class="">🚚 Penghantaran / Deliveries</a>
+    <a href="/dashboard/recipes" class="">📖 Resipi / Recipes</a>
+    <a href="/dashboard/calculator" class="">🧮 Kalkulator / Calculator</a>
+    <a href="/dashboard/calendar" class="active">📅 Kalendar / Calendar</a>
+  </nav>
+  
+  <div class="card">
+    <h2>📅 Kalendar Bakar / Baking Calendar</h2>
+    <p>Sistem: kutip pesanan minggu ini → bakar & pos minggu depan. / System: collect orders this week → bake & post next week.</p>
+    <table>
+      <tr><th>Hari / Day</th><th>Tugas / Task</th></tr>
+      <tr><td>Jumaat / Friday</td><td>🛒 Belanja bahan / Ingredient purchasing</td></tr>
+      <tr><td>Sabtu / Saturday</td><td>🥣 Uli doh seminggu / Knead the week's doughs</td></tr>
+      <tr><td>Ahad–Selasa / Sun–Tue</td><td>🔥 Bakar (satu jenis kuih sehari) / Baking (one cookie type per day)</td></tr>
+      <tr><td>Rabu / Wednesday</td><td>📦 Post — <strong>ATAU / OR</strong> 🔥 bakar tambahan jika minggu sibuk / extra baking if busy</td></tr>
+      <tr><td>Khamis / Thursday</td><td>😴 Rehat (jika ≤ 20 pesanan) / Rest (if ≤ 20 orders) — else posting day</td></tr>
+    </table>
+    <p class="hint">Minggu sibuk = lebih 20 pesanan dikutip minggu lepas. / Busy week = more than 20 orders collected last week. Jumlah pesanan dalam model: 25 / Orders so far: 25</p>
+  </div>
+
+  
+  <div class="card">
+    <h2>January 2027</h2>
+    <table class="cal">
+      <tr>
+        
+        <th>Isnin/Mon</th>
+        
+        <th>Selasa/Tue</th>
+        
+        <th>Rabu/Wed</th>
+        
+        <th>Khamis/Thu</th>
+        
+        <th>Jumaat/Fri</th>
+        
+        <th>Sabtu/Sat</th>
+        
+        <th>Ahad/Sun</th>
+        
+      </tr>
+      
+      <tr>
+        
+        
+        <td class="cal-cell empty"></td>
+        
+        
+        
+        <td class="cal-cell empty"></td>
+        
+        
+        
+        <td class="cal-cell empty"></td>
+        
+        
+        
+        <td class="cal-cell empty"></td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">1</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/5" class="task-form">
+            <button type="submit" class="task "
+                    title="🛒 Hari belanja bahan / Ingredient purchasing day (untuk 0 pesanan minggu lepas / for last week&#39;s 0 orders)">
+              ☐ 🛒 Hari belanja bahan / Ingredient purchasing day (un…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">2</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/6" class="task-form">
+            <button type="submit" class="task "
+                    title="🥣 Uli doh / Knead dough day (doh untuk minggu ini / dough for this week&#39;s bakes)">
+              ☐ 🥣 Uli doh / Knead dough day (doh untuk minggu ini / …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">3</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/7" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+      </tr>
+      
+      <tr>
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">4</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/22" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">5</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/23" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">6</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/24" class="task-form">
+            <button type="submit" class="task "
+                    title="📦 Hari post / Posting day (hantar ke kurier &amp; sedia ambil / courier runs &amp; pickup handovers)">
+              ☐ 📦 Hari post / Posting day (hantar ke kurier &amp; sedia …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">7</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/25" class="task-form">
+            <button type="submit" class="task "
+                    title="😴 Hari rehat / Rest day (layak sebab 0 ≤ 20 pesanan / earned because 0 ≤ 20 orders)">
+              ☐ 😴 Hari rehat / Rest day (layak sebab 0 ≤ 20 pesanan …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">8</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/26" class="task-form">
+            <button type="submit" class="task "
+                    title="🛒 Hari belanja bahan / Ingredient purchasing day (untuk 0 pesanan minggu lepas / for last week&#39;s 0 orders)">
+              ☐ 🛒 Hari belanja bahan / Ingredient purchasing day (un…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">9</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/27" class="task-form">
+            <button type="submit" class="task "
+                    title="🥣 Uli doh / Knead dough day (doh untuk minggu ini / dough for this week&#39;s bakes)">
+              ☐ 🥣 Uli doh / Knead dough day (doh untuk minggu ini / …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">10</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/28" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+      </tr>
+      
+      <tr>
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">11</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/71" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+          <form method="post" action="/dashboard/calendar/tick/2962" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 21 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">12</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/72" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">13</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/73" class="task-form">
+            <button type="submit" class="task "
+                    title="📦 Hari post / Posting day (hantar ke kurier &amp; sedia ambil / courier runs &amp; pickup handovers)">
+              ☐ 📦 Hari post / Posting day (hantar ke kurier &amp; sedia …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">14</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/74" class="task-form">
+            <button type="submit" class="task "
+                    title="😴 Hari rehat / Rest day (layak sebab 0 ≤ 20 pesanan / earned because 0 ≤ 20 orders)">
+              ☐ 😴 Hari rehat / Rest day (layak sebab 0 ≤ 20 pesanan …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">15</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/75" class="task-form">
+            <button type="submit" class="task "
+                    title="🛒 Hari belanja bahan / Ingredient purchasing day (untuk 0 pesanan minggu lepas / for last week&#39;s 0 orders)">
+              ☐ 🛒 Hari belanja bahan / Ingredient purchasing day (un…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">16</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/76" class="task-form">
+            <button type="submit" class="task "
+                    title="🥣 Uli doh / Knead dough day (doh untuk minggu ini / dough for this week&#39;s bakes)">
+              ☐ 🥣 Uli doh / Knead dough day (doh untuk minggu ini / …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">17</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/77" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+      </tr>
+      
+      <tr>
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">18</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/120" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">19</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/121" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">20</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/122" class="task-form">
+            <button type="submit" class="task "
+                    title="📦 Hari post / Posting day (hantar ke kurier &amp; sedia ambil / courier runs &amp; pickup handovers)">
+              ☐ 📦 Hari post / Posting day (hantar ke kurier &amp; sedia …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">21</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/123" class="task-form">
+            <button type="submit" class="task "
+                    title="😴 Hari rehat / Rest day (layak sebab 0 ≤ 20 pesanan / earned because 0 ≤ 20 orders)">
+              ☐ 😴 Hari rehat / Rest day (layak sebab 0 ≤ 20 pesanan …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">22</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/124" class="task-form">
+            <button type="submit" class="task "
+                    title="🛒 Hari belanja bahan / Ingredient purchasing day (untuk 0 pesanan minggu lepas / for last week&#39;s 0 orders)">
+              ☐ 🛒 Hari belanja bahan / Ingredient purchasing day (un…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">23</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/125" class="task-form">
+            <button type="submit" class="task "
+                    title="🥣 Uli doh / Knead dough day (doh untuk minggu ini / dough for this week&#39;s bakes)">
+              ☐ 🥣 Uli doh / Knead dough day (doh untuk minggu ini / …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">24</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/126" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+      </tr>
+      
+      <tr>
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">25</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/169" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">26</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/170" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">27</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/171" class="task-form">
+            <button type="submit" class="task "
+                    title="📦 Hari post / Posting day (hantar ke kurier &amp; sedia ambil / courier runs &amp; pickup handovers)">
+              ☐ 📦 Hari post / Posting day (hantar ke kurier &amp; sedia …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">28</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/172" class="task-form">
+            <button type="submit" class="task "
+                    title="😴 Hari rehat / Rest day (layak sebab 0 ≤ 20 pesanan / earned because 0 ≤ 20 orders)">
+              ☐ 😴 Hari rehat / Rest day (layak sebab 0 ≤ 20 pesanan …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">29</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/173" class="task-form">
+            <button type="submit" class="task "
+                    title="🛒 Hari belanja bahan / Ingredient purchasing day (untuk 0 pesanan minggu lepas / for last week&#39;s 0 orders)">
+              ☐ 🛒 Hari belanja bahan / Ingredient purchasing day (un…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">30</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/174" class="task-form">
+            <button type="submit" class="task "
+                    title="🥣 Uli doh / Knead dough day (doh untuk minggu ini / dough for this week&#39;s bakes)">
+              ☐ 🥣 Uli doh / Knead dough day (doh untuk minggu ini / …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">31</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/175" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+      </tr>
+      
+    </table>
+  </div>
+  
+  <div class="card">
+    <h2>February 2027</h2>
+    <table class="cal">
+      <tr>
+        
+        <th>Isnin/Mon</th>
+        
+        <th>Selasa/Tue</th>
+        
+        <th>Rabu/Wed</th>
+        
+        <th>Khamis/Thu</th>
+        
+        <th>Jumaat/Fri</th>
+        
+        <th>Sabtu/Sat</th>
+        
+        <th>Ahad/Sun</th>
+        
+      </tr>
+      
+      <tr>
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">1</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/218" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">2</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/219" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">3</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/220" class="task-form">
+            <button type="submit" class="task "
+                    title="📦 Hari post / Posting day (hantar ke kurier &amp; sedia ambil / courier runs &amp; pickup handovers)">
+              ☐ 📦 Hari post / Posting day (hantar ke kurier &amp; sedia …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">4</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/221" class="task-form">
+            <button type="submit" class="task "
+                    title="😴 Hari rehat / Rest day (layak sebab 0 ≤ 20 pesanan / earned because 0 ≤ 20 orders)">
+              ☐ 😴 Hari rehat / Rest day (layak sebab 0 ≤ 20 pesanan …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">5</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/222" class="task-form">
+            <button type="submit" class="task "
+                    title="🛒 Hari belanja bahan / Ingredient purchasing day (untuk 0 pesanan minggu lepas / for last week&#39;s 0 orders)">
+              ☐ 🛒 Hari belanja bahan / Ingredient purchasing day (un…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">6</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/223" class="task-form">
+            <button type="submit" class="task "
+                    title="🥣 Uli doh / Knead dough day (doh untuk minggu ini / dough for this week&#39;s bakes)">
+              ☐ 🥣 Uli doh / Knead dough day (doh untuk minggu ini / …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">7</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/224" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+      </tr>
+      
+      <tr>
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">8</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/267" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">9</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/268" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">10</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/269" class="task-form">
+            <button type="submit" class="task "
+                    title="📦 Hari post / Posting day (hantar ke kurier &amp; sedia ambil / courier runs &amp; pickup handovers)">
+              ☐ 📦 Hari post / Posting day (hantar ke kurier &amp; sedia …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">11</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/270" class="task-form">
+            <button type="submit" class="task "
+                    title="😴 Hari rehat / Rest day (layak sebab 0 ≤ 20 pesanan / earned because 0 ≤ 20 orders)">
+              ☐ 😴 Hari rehat / Rest day (layak sebab 0 ≤ 20 pesanan …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">12</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/271" class="task-form">
+            <button type="submit" class="task "
+                    title="🛒 Hari belanja bahan / Ingredient purchasing day (untuk 0 pesanan minggu lepas / for last week&#39;s 0 orders)">
+              ☐ 🛒 Hari belanja bahan / Ingredient purchasing day (un…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">13</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/272" class="task-form">
+            <button type="submit" class="task "
+                    title="🥣 Uli doh / Knead dough day (doh untuk minggu ini / dough for this week&#39;s bakes)">
+              ☐ 🥣 Uli doh / Knead dough day (doh untuk minggu ini / …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">14</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/273" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+      </tr>
+      
+      <tr>
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">15</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/316" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">16</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/317" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">17</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/318" class="task-form">
+            <button type="submit" class="task "
+                    title="📦 Hari post / Posting day (hantar ke kurier &amp; sedia ambil / courier runs &amp; pickup handovers)">
+              ☐ 📦 Hari post / Posting day (hantar ke kurier &amp; sedia …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">18</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/319" class="task-form">
+            <button type="submit" class="task "
+                    title="😴 Hari rehat / Rest day (layak sebab 0 ≤ 20 pesanan / earned because 0 ≤ 20 orders)">
+              ☐ 😴 Hari rehat / Rest day (layak sebab 0 ≤ 20 pesanan …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">19</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/320" class="task-form">
+            <button type="submit" class="task "
+                    title="🛒 Hari belanja bahan / Ingredient purchasing day (untuk 0 pesanan minggu lepas / for last week&#39;s 0 orders)">
+              ☐ 🛒 Hari belanja bahan / Ingredient purchasing day (un…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">20</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/321" class="task-form">
+            <button type="submit" class="task "
+                    title="🥣 Uli doh / Knead dough day (doh untuk minggu ini / dough for this week&#39;s bakes)">
+              ☐ 🥣 Uli doh / Knead dough day (doh untuk minggu ini / …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">21</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/322" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+      </tr>
+      
+      <tr>
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">22</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/365" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">23</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/366" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">24</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/367" class="task-form">
+            <button type="submit" class="task "
+                    title="📦 Hari post / Posting day (hantar ke kurier &amp; sedia ambil / courier runs &amp; pickup handovers)">
+              ☐ 📦 Hari post / Posting day (hantar ke kurier &amp; sedia …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">25</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/368" class="task-form">
+            <button type="submit" class="task "
+                    title="😴 Hari rehat / Rest day (layak sebab 0 ≤ 20 pesanan / earned because 0 ≤ 20 orders)">
+              ☐ 😴 Hari rehat / Rest day (layak sebab 0 ≤ 20 pesanan …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">26</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/369" class="task-form">
+            <button type="submit" class="task "
+                    title="🛒 Hari belanja bahan / Ingredient purchasing day (untuk 0 pesanan minggu lepas / for last week&#39;s 0 orders)">
+              ☐ 🛒 Hari belanja bahan / Ingredient purchasing day (un…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">27</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/370" class="task-form">
+            <button type="submit" class="task "
+                    title="🥣 Uli doh / Knead dough day (doh untuk minggu ini / dough for this week&#39;s bakes)">
+              ☐ 🥣 Uli doh / Knead dough day (doh untuk minggu ini / …
+            </button>
+          </form>
+          
+        </td>
+        
+        
+        
+        <td class="cal-cell  ">
+          <div class="day-num">28</div>
+          
+          <form method="post" action="/dashboard/calendar/tick/371" class="task-form">
+            <button type="submit" class="task "
+                    title="🔥 Hari bakar / Baking day (satu jenis kuih / one cookie type per day — 0 pesanan / orders)">
+              ☐ 🔥 Hari bakar / Baking day (satu jenis kuih / one coo…
+            </button>
+          </form>
+          
+        </td>
+        
+        
+      </tr>
+      
+    </table>
+  </div>
+  
+
+</body>
+</html>
