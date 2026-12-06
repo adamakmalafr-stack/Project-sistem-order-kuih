@@ -788,6 +788,12 @@ def ensure_week_tasks(day, week_counts):
     db.commit()
 
 
+# Special-day tags shown on the calendar: date -> (label, CSS class).
+CALENDAR_SPECIAL_DAYS = {
+    date(2027, 2, 8): ("Ramadan Begins", "ramadan"),
+}
+
+
 @app.route("/dashboard/calendar")
 def calendar_page():
     db = get_db()
@@ -810,11 +816,13 @@ def calendar_page():
                     "SELECT * FROM calendar_tasks WHERE task_date = ? ORDER BY id",
                     (d.isoformat(),),
                 ).fetchall()
+                special = CALENDAR_SPECIAL_DAYS.get(d)
                 row.append({
                     "date": d,
                     "tasks": tasks,
                     "done": all(t["done"] for t in tasks) if tasks else False,
                     "is_today": d == today,
+                    "special": special,
                 })
             weeks.append(row)
         months.append({

@@ -17,6 +17,10 @@
   button.task.done { background: #3DF2E0; color: #164DF2; text-decoration: line-through; border-color: #3DF2E0; }
   button.task:hover { background: #dcdffb; }
   .no-task { color: #BABCBF; font-size: 10px; }
+  .special-tag { display: inline-block; margin-top: 4px; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; }
+  .special-tag.ramadan { background: linear-gradient(135deg, #B8860B, #FFD700); color: #3d2b00; }
+  .special-tag.ramadan::before { content: "🌙 "; }
+  .cal-cell.special-ramadan { background: linear-gradient(180deg, #FFF8E1 0%, #F2F2F2 100%); border-color: #FFD700 !important; }
 {% endblock %}
 {% block content %}
   <div class="card">
@@ -47,8 +51,11 @@
       <tr>
         {% for d in week %}
         {% if d %}
-        <td class="cal-cell {% if d['is_today'] %}today{% endif %} {% if d['done'] %}alldone{% endif %}">
+        <td class="cal-cell {% if d['is_today'] %}today{% endif %} {% if d['done'] %}alldone{% endif %} {% if d['special'] %}special-{{ d['special'][1] }}{% endif %}">
           <div class="day-num">{{ d['date'].day }}</div>
+          {% if d['special'] %}
+          <span class="special-tag {{ d['special'][1] }}">{{ d['special'][0] }}</span>
+          {% endif %}
           {% for t in d['tasks'] %}
           <form method="post" action="{{ url_for('tick_task', task_id=t['id']) }}" class="task-form">
             <button type="submit" class="task {% if t['done'] %}done{% endif %}"
