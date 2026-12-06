@@ -127,6 +127,14 @@
   states), #F8FCFF ice white (card backgrounds). Replaced the old cream/
   orange Raya theme. Palette comment is documented at the top of each
   template's style block.
+- **Real recipe data loaded (owner request, 2026-12-06):** the seeded example
+  recipes were replaced with the owner's actual recipes (40-piece batches,
+  per-jar ingredient amounts and costs). Per-jar ingredient cost now:
+  Almond London RM29.45, Chocolate Chip RM16.94, Kuih Sugee RM11.17,
+  Semperit RM10.32, Tart Nenas RM16.15. These feed the Revenue split and
+  the ingredient Calculator. Data lives in the recipe_items DB table
+  (git-ignored); the owner may want Option A (recipes as code) later so
+  these numbers are version-controlled.
 - **Product names (owner request, 2026-12-06):** menu items are "Almond
   London", "Chocolate Chip", "Tart Nenas", "Semperit", "Kuih Sugee".
   Historical order/recipe rows were migrated to the new names, and cookie
