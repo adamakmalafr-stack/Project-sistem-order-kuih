@@ -85,22 +85,24 @@
 ## v4 Baking Calendar (added 2026-12-06, refined same day)
 
 - `/dashboard/calendar`: two month grids (Jan-Feb 2027, `CALENDAR_MONTHS`
-  constant in app.py). Weekly rhythm: orders collected week N are baked week
-  N+1. Fri=buy ingredients, Sat=knead doughs, Sun-Tue=bake (one cookie type
-  per day), Wed=post OR extra baking, Thu=rest OR posting — the switch is
-  `BUSY_WEEK_ORDER_LIMIT = 20` (more than 20 orders collected the previous
-  week = busy week: Wed becomes extra baking, Thu becomes posting).
-- **Refinement (owner request):** tasks are generated ONLY for weeks that
-  have orders to bake — no orders, empty day cells ("no tasks"). All-English
-  task text, no emojis. Tick-off unchanged.
-- Tasks are auto-generated per week and stored in `calendar_tasks` table;
-  unticked tasks regenerate when order counts change, ticked tasks (done=1)
-  keep their text/state. Tick via the checkbox button on each day cell.
-- Week order counts derive from `orders.created_at` (Mon-Sun ISO weeks).
+  constant in app.py).
+- **v5 cycle model (owner request):** one bake cycle spans TWO weeks.
+  Week A: Fri = ingredient purchasing, Sat = knead doughs, Sun = baking slot 1.
+  Week B: Mon, Tue = baking continues; Wed = posting OR baking; Thu = rest OR
+  posting. Bake days are named after the ACTUAL cookie types ordered, in menu
+  order, with quantities ("Baking day: Kuih Raya Almond London x9"). More than
+  3 cookie types in a cycle: overflow days (Wed, then Thu) bake 2 types per
+  day, and posting moves to the last free day. Empty cycles stay empty.
+- **Refinement (owner request):** tasks are generated ONLY for cycles that
+  have orders — no orders, empty day cells ("no tasks"). All-English task
+  text, no emojis. Tick-off unchanged.
+- Tasks are auto-generated per cycle and stored in `calendar_tasks` table;
+  unticked tasks regenerate when orders change, ticked tasks (done=1) keep
+  their text/state. Tick via the checkbox button on each day cell.
 - **Pre-model tally (owner request):** all orders placed before Jan 2027
-  (`CALENDAR_MODEL_START`) are counted into the model's first collection
-  week (Mon 4 Jan 2027), so the first bake week (Jan 11-17) always reflects
-  early/real orders like Adam's Dec 2026 order.
+  (`CALENDAR_MODEL_START`) are counted into the model's first cycle, so the
+  first bake cycle (Fri 8 Jan - Thu 14 Jan 2027) reflects early/real orders
+  like Adam's Dec 2026 order.
 - **Data note:** the orders DB was wiped during testing (only curl test data
   existed) before Adam's real order (#29, Dec 6). The calendar and dashboards
   now contain only live orders placed via the site.
