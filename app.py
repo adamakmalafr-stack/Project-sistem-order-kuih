@@ -123,7 +123,7 @@ OTHERS_RATE = 0.10
 BUSY_WEEK_ORDER_LIMIT = 20
 
 # The calendar model covers these two months (Jan-Feb, 60-day hackathon model).
-CALENDAR_MONTHS = [(2027, 1), (2027, 2)]
+CALENDAR_MONTHS = [(2027, 2)]
 
 
 def get_db():
@@ -624,9 +624,9 @@ def calculator_page():
 CALENDAR_MODEL_START = date(2027, 1, 1)
 
 # The single baking window: all pre-model orders bake in this week.
-# Owner request: keep the bake window to the second week of January 2027
-# (Mon 11 Jan - Sun 17 Jan) so the demo calendar shows one populated cycle.
-BAKE_WINDOW_MONDAY = date(2027, 1, 11)
+# Owner request: keep the bake window to the first week of February 2027
+# (Mon 1 Feb - Sun 7 Feb) so the demo calendar shows one populated cycle.
+BAKE_WINDOW_MONDAY = date(2027, 2, 1)
 
 # A full bake cycle now fits ONE week: Mon (purchase) + Tue (knead) +
 # Wed/Thu/Fri/Sat baking, Sunday as the extra/flex day. Orders collected the
@@ -654,8 +654,9 @@ def week_order_counts():
             continue
         if d < CALENDAR_MODEL_START:
             # Pre-model orders (e.g. December 2026 test/live orders) count
-            # toward the model's first collection week: Mon 4 Jan 2027.
-            d = date(2027, 1, 4)
+            # toward the first collection week: Mon 25 Jan 2027 (the week
+            # before the bake window of Mon 1 Feb 2027).
+            d = date(2027, 1, 25)
         monday = d - timedelta(days=d.weekday())
         counts[monday] = counts.get(monday, 0) + 1
     return counts
