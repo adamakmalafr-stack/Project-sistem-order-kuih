@@ -536,6 +536,37 @@ def delete_recipe_item(item_id):
     return redirect(url_for("recipes_page"))
 
 
+@app.route("/dashboard/recipes/update/<int:item_id>", methods=["POST"])
+def update_recipe_item(item_id):
+    """Edit one ingredient row: name, per-jar quantity, and unit cost."""
+    ingredient = request.form.get("ingredient", "").strip()
+    per_jar = request.form.get("per_jar", "").strip()
+    unit_cost = request.form.get("unit_cost", "").strip()
+    if ingredient:
+        try:
+            db = get_db()
+            db.execute(
+                "UPDATE recipe_items SET ingredient = ?, per_jar = ?, unit_cost = ?"
+                " WHERE id = ?",
+                (ingredient, float(per_jar), float(unit_cost), item_id),
+            )
+            db.commit()
+        except ValueError:
+            pass
+    return redirect(url_for("recipes_page"))
+
+
+@app.route("/dashboard/recipes/delete-product", methods=["POST"])
+def delete_product_recipe():
+    """Delete the whole recipe of one cookie (all its ingredient rows)."""
+    product = request.form.get("product", "")
+    if product in PRODUCTS:
+        db = get_db()
+        db.execute("DELETE FROM recipe_items WHERE product = ?", (product,))
+        db.commit()
+    return redirect(url_for("recipes_page"))
+
+
 @app.route("/dashboard/calculator", methods=["GET", "POST"])
 def calculator_page():
     db = get_db()

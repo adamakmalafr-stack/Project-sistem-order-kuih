@@ -4,25 +4,45 @@
 {% block head_style %}
   .cookie-img-thumb { width: 72px; height: 72px; border: 2px dashed #5A73B1; border-radius: 10px; background: #F2F2F2; display: flex; align-items: center; justify-content: center; font-size: 30px; overflow: hidden; flex-shrink: 0; }
   .cookie-img-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .ing-table input { width: 100%; min-width: 90px; }
+  .ing-table td { vertical-align: middle; }
+  .row-actions { display: flex; gap: 6px; }
 {% endblock %}
 {% block content %}
   <div class="card">
     <h2>Recipe Per Jar</h2>
-    <p>Ingredients for <strong>one jar</strong> of each cookie. Unit cost = RM price
-    per unit of measurement (e.g. RM0.06 per gram of butter).</p>
+    <p>Ingredients for <strong>one jar</strong> of each cookie. Every row is
+    editable: change the ingredient name, measurement, or cost, then press Save.
+    Delete a row with the ✕ button, or remove a cookie's whole recipe below.</p>
 
     {% for product, items in by_product.items() %}
       <h3>{{ product }} <span class="hint">- ingredient cost: RM {{ "%.2f"|format(cost_by_product[product]) }} / jar</span></h3>
-      <table>
-        <tr><th>Ingredient</th><th>Per Jar</th><th>Cost per Jar</th></tr>
+      <table class="ing-table">
+        <tr><th>Ingredient</th><th>Per Jar</th><th>Cost per Jar (RM)</th><th>Actions</th></tr>
         {% for i in items %}
         <tr>
-          <td>{{ i['ingredient'] }}</td>
-          <td>{{ i['per_jar'] }}</td>
-          <td>RM {{ "%.2f"|format(i['per_jar'] * i['unit_cost']) }}</td>
-        </tr>
+          <form method="post" action="{{ url_for('update_recipe_item', item_id=i['id']) }}" id="ing-form-{{ i['id'] }}">
+            <td><input type="text" name="ingredient" value="{{ i['ingredient'] }}" required></td>
+            <td><input type="number" name="per_jar" value="{{ i['per_jar'] }}" step="any" min="0" required></td>
+            <td><input type="number" name="unit_cost" value="{{ i['unit_cost'] }}" step="any" min="0" required></td>
+            <td>
+              <div class="row-actions">
+                <button type="submit" class="btn small">Save</button>
+          </form>
+                <form method="post" action="{{ url_for('delete_recipe_item', item_id=i['id']) }}"
+                      onsubmit="return confirm('Delete ingredient {{ i['ingredient'] }} from {{ product }}?');">
+                  <button type="submit" class="btn small danger">✕</button>
+                </form>
+              </div>
+            </td>
+          </tr>
         {% endfor %}
       </table>
+      <form method="post" action="{{ url_for('delete_product_recipe') }}" style="margin-top:8px;"
+            onsubmit="return confirm('Delete the ENTIRE recipe for {{ product }}?');">
+        <input type="hidden" name="product" value="{{ product }}">
+        <button type="submit" class="btn small danger">Delete whole recipe for {{ product }}</button>
+      </form>
     {% endfor %}
 
     <h3 style="margin-top:24px;">Cookie Photos</h3>
