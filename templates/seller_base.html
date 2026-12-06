@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <title>{% block title %}Seller Dashboard{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
   <style>
     /* Theme: Raya green banner + soft grey page, blue-grey cards.
        Palette: #164DF2 royal blue, #486CD9 periwinkle, #5A73B1 steel blue,
@@ -12,7 +15,7 @@
     body { font-family: 'Segoe UI', Arial, sans-serif; background: #F2F2F2; color: #2b2f33; margin: 0; padding: 0 20px 30px; }
     .banner { position: relative; margin: 0 -20px 0; padding: 26px 40px 18px; background: linear-gradient(180deg, #BFE3CC 0%, #EAF4EC 100%); border-bottom: 2px solid #1E6B4E; }
     .banner::before { content: ""; position: absolute; inset: 0; background: url('{{ url_for("static", filename="raya-bg.jpg") }}') center / cover no-repeat; opacity: 0.18; }
-    .banner h1 { position: relative; margin: 0; color: #14523B; font-size: 26px; }
+    .banner h1 { position: relative; margin: 0; color: #14523B; font-size: 44px; font-family: 'Great Vibes', cursive; font-weight: 400; }
     .wrap { max-width: 1100px; margin: 0 auto; }
     .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #F8FCFF; border-radius: 16px; padding: 10px 18px; margin-top: -14px; position: relative; box-shadow: 0 2px 8px rgba(90,115,177,0.15); flex-wrap: wrap; }
     nav.dept { display: flex; gap: 4px; flex-wrap: wrap; }
