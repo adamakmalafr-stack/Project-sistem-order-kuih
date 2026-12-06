@@ -745,8 +745,9 @@ def cycle_bake_schedule(day, week_counts, db):
         names = assignment.get(6, [])
         if names:
             return [f"Extra baking day: {cookie_list(names)} (overflow from the week)"]
-        # All types already baked: Sunday is the rest day.
-        return [f"Rest day (earned because {n_bake_week} <= {BUSY_WEEK_ORDER_LIMIT} orders)"]
+        # All types already baked: Sunday is the rest day. Rest is earned when
+        # the week's orders are within BUSY_WEEK_ORDER_LIMIT (see README).
+        return ["Rest day"]
     return []
 
 
