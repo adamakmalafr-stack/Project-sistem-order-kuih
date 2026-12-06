@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pesan Kuih Raya / Order Raya Cookies</title>
+  <title>Order Raya Cookies</title>
   <style>
     /* Theme: Raya green banner + soft grey page, ice-white cards.
        Palette: #1E6B4E deep green, #EAF4EC pale green, #F8FCFF ice white,
@@ -35,7 +35,6 @@
     label { display: block; margin-top: 12px; font-weight: 600; }
     .big-btn { background: #1E6B4E; color: #F8FCFF; border: none; padding: 14px 28px; border-radius: 999px; font-size: 17px; cursor: pointer; margin-top: 16px; width: 100%; }
     .big-btn:hover { background: #14523B; }
-    .big-btn.secondary { background: #F8FCFF; color: #1E6B4E; border: 2px solid #1E6B4E; }
     .error { background: #ffe0e0; border: 1px solid #e88; padding: 10px; border-radius: 8px; color: #a00; }
     .hint { color: #84888C; font-size: 14px; }
     .radio-row label { display: block; font-weight: normal; margin: 4px 0; }
@@ -48,8 +47,8 @@
 </head>
 <body>
   <div class="banner">
-    <h1>Pesan Kuih Raya</h1>
-    <p>Buat pesanan kuih raya di sini. Harga adalah setiap bekas (RM). / Place your Raya cookie order here. Prices are per container (RM).</p>
+    <h1>Order Raya Cookies</h1>
+    <p>Place your Raya cookie order here. Prices are per container (RM).</p>
   </div>
   <div class="wrap">
 
@@ -63,22 +62,22 @@
 
   <form method="post" action="{{ url_for('order_details') }}">
     <div class="card">
-      <h2>1. Pilih Kuih / Choose Your Cookies</h2>
+      <h2>1. Choose Your Cookies</h2>
       {% for p in products %}
       <div class="cookie-row">
-        <div class="cookie-img" title="Gambar akan datang / Photo coming soon">
+        <div class="cookie-img" title="Photo coming soon">
           {% if p.image %}<img src="{{ url_for('static', filename='cookies/' ~ p.image) }}" alt="{{ p.name }}">
           {% else %}🍪{% endif %}
         </div>
         <div class="cookie-info">
           <div class="cookie-name">{{ p.name }}</div>
-          <div class="cookie-price">RM {{ "%.2f"|format(p.price) }} / bekas</div>
+          <div class="cookie-price">RM {{ "%.2f"|format(p.price) }} / jar</div>
           <button type="button" class="toggle-btn" onclick="toggleInfo('info-{{ loop.index }}', this)">
-            ▸ Maklumat kuih / Cookie info
+            ▸ Cookie info
           </button>
           <div class="cookie-desc" id="info-{{ loop.index }}">
             {{ p.desc }}<br>
-            <span class="allergen">⚠ Alahan / Allergens: {{ p.allergens }}</span>
+            <span class="allergen">⚠ Allergens: {{ p.allergens }}</span>
           </div>
         </div>
         <div class="qty-box">
@@ -92,36 +91,36 @@
     </div>
 
     <div class="card">
-      <h2>2. Maklumat Anda / Your Details</h2>
-      <label>Nama / Name</label>
+      <h2>2. Your Details</h2>
+      <label>Name</label>
       <input type="text" name="name" value="{{ form.get('name', '') if form else '' }}">
-      <label>No. Telefon / Phone Number</label>
+      <label>Phone Number</label>
       <input type="text" name="phone" value="{{ form.get('phone', '') if form else '' }}">
 
-      <label>Kaedah / Method</label>
+      <label>Method</label>
       <div class="radio-row">
-        <label><input type="radio" name="method" value="pickup" checked onchange="updateZones()"> Ambil sendiri / Self pickup</label>
-        <label><input type="radio" name="method" value="delivery" onchange="updateZones()"> Penghantaran / Delivery</label>
+        <label><input type="radio" name="method" value="pickup" checked onchange="updateZones()"> Self pickup</label>
+        <label><input type="radio" name="method" value="delivery" onchange="updateZones()"> Delivery</label>
       </div>
 
       <div class="pickup-box" id="pickup-info">
-        <strong>Ambil di sini / Pick up here:</strong><br>{{ pickup_address }}
+        <strong>Pick up here:</strong><br>{{ pickup_address }}
       </div>
 
       <div class="zone-row" id="zone-row">
-        <label>Zon Penghantaran / Delivery Zone</label>
+        <label>Delivery Zone</label>
         <div class="radio-row">
           <label><input type="radio" name="zone" value="semenanjung"> Semenanjung Malaysia — RM {{ "%.2f"|format(fees['semenanjung']) }}</label>
           <label><input type="radio" name="zone" value="borneo"> Borneo (Sabah/Sarawak) — RM {{ "%.2f"|format(fees['borneo']) }}</label>
         </div>
-        <label>Alamat Penuh / Full Address</label>
+        <label>Full Address</label>
         <textarea name="address" rows="3">{{ form.get('address', '') if form else '' }}</textarea>
-        <label>Poskod / Postcode</label>
+        <label>Postcode</label>
         <input type="text" name="postcode" value="{{ form.get('postcode', '') if form else '' }}">
       </div>
     </div>
 
-    <button type="submit" class="big-btn">Seterusnya / Next → Semak Pesanan</button>
+    <button type="submit" class="big-btn">Next: Review Order →</button>
   </form>
   </div>
 
@@ -136,7 +135,7 @@
     function toggleInfo(id, btn) {
       const el = document.getElementById(id);
       const open = el.classList.toggle('open');
-      btn.textContent = (open ? '▾' : '▸') + ' Maklumat kuih / Cookie info';
+      btn.textContent = (open ? '▾' : '▸') + ' Cookie info';
     }
     function updateZones() {
       const isDelivery = document.querySelector('input[name="method"]:checked').value === 'delivery';

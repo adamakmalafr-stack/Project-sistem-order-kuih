@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Semak Pesanan / Review Order</title>
+  <title>Review Order</title>
   <style>
     body { font-family: 'Segoe UI', Arial, sans-serif; background: #F2F2F2; color: #2b2f33; max-width: 640px; margin: 0 auto; padding: 20px; }
     .card { background: #F8FCFF; border-radius: 14px; padding: 20px; box-shadow: 0 2px 6px rgba(90,115,177,0.14); }
@@ -21,11 +21,11 @@
 </head>
 <body>
   <div class="card">
-    <h1>Semak Pesanan / Review Your Order</h1>
+    <h1>Review Your Order</h1>
 
-    <h3>Kuih / Cookies</h3>
+    <h3>Cookies</h3>
     <table>
-      <tr><th>Kuih / Cookie</th><th>Kuantiti / Qty</th><th>Harga Unit</th><th>Jumlah</th></tr>
+      <tr><th>Cookie</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr>
       {% for i in draft['items'] %}
       <tr>
         <td>{{ i['product'] }}</td>
@@ -36,29 +36,29 @@
       {% endfor %}
     </table>
 
-    <h3>Penghantaran / Delivery</h3>
+    <h3>Delivery</h3>
     {% if draft['details']['method'] == 'delivery' %}
-      <p><strong>Kaedah / Method:</strong> Penghantaran / Delivery<br>
-         <strong>Zon / Zone:</strong> {{ 'Semenanjung Malaysia' if draft['details']['zone'] == 'semenanjung' else 'Borneo (Sabah/Sarawak)' }}<br>
-         <strong>Alamat / Address:</strong> {{ draft['details']['address'] }}, {{ draft['details']['postcode'] }}</p>
+      <p><strong>Method:</strong> Delivery<br>
+         <strong>Zone:</strong> {{ 'Semenanjung Malaysia' if draft['details']['zone'] == 'semenanjung' else 'Borneo (Sabah/Sarawak)' }}<br>
+         <strong>Address:</strong> {{ draft['details']['address'] }}, {{ draft['details']['postcode'] }}</p>
     {% else %}
-      <p><strong>Kaedah / Method:</strong> Ambil sendiri / Self pickup<br>
-         <strong>Alamat pickup / Pickup address:</strong> {{ pickup_address }}</p>
+      <p><strong>Method:</strong> Self pickup<br>
+         <strong>Pickup address:</strong> {{ pickup_address }}</p>
     {% endif %}
 
-    <p><strong>Nama / Name:</strong> {{ draft['details']['name'] }}<br>
-       <strong>Telefon / Phone:</strong> {{ draft['details']['phone'] }}</p>
+    <p><strong>Name:</strong> {{ draft['details']['name'] }}<br>
+       <strong>Phone:</strong> {{ draft['details']['phone'] }}</p>
 
     <div class="summary-line"><span>Subtotal</span><span>RM {{ "%.2f"|format(draft['subtotal']) }}</span></div>
     {% if draft['fee'] > 0 %}
-    <div class="summary-line"><span>Yuran Penghantaran / Delivery fee</span><span>RM {{ "%.2f"|format(draft['fee']) }}</span></div>
+    <div class="summary-line"><span>Delivery fee</span><span>RM {{ "%.2f"|format(draft['fee']) }}</span></div>
     {% endif %}
-    <div class="summary-line total-line"><span>Jumlah / Total</span><span>RM {{ "%.2f"|format(draft['total']) }}</span></div>
+    <div class="summary-line total-line"><span>Total</span><span>RM {{ "%.2f"|format(draft['total']) }}</span></div>
 
     <form method="post" action="{{ url_for('payment') }}">
-      <button type="submit" class="big-btn">Bayar Sekarang / Pay Now</button>
+      <button type="submit" class="big-btn">Pay Now</button>
     </form>
-    <a href="{{ url_for('order_form') }}"><button type="button" class="big-btn secondary">← Kembali / Go back</button></a>
+    <a href="{{ url_for('order_form') }}"><button type="button" class="big-btn secondary">← Go back</button></a>
   </div>
 </body>
 </html>

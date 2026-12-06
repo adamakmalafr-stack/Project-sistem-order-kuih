@@ -31,28 +31,28 @@ def regex_replace(value, pattern, replacement):
 PRODUCTS = {
     "Almond London": (
         25.00,
-        "Kuih coklat membulat dengan isi almond penuh, disalut coklat dan serbuk gula. / Round chocolate treat with a whole almond centre, coated in chocolate and dusted with icing sugar.",
-        "Kacang tree (almond), susu / dairy, gluten (wheat), telur / egg",
+        "Round chocolate treat with a whole almond centre, coated in chocolate and dusted with icing sugar.",
+        "Tree nuts (almond), dairy, gluten (wheat), egg",
     ),
     "Chocolate Chip": (
         18.00,
-        "Kuih rangup dengan cip coklat pekat dalam setiap suapan. / Crispy-edged cookies loaded with chocolate chips in every bite.",
-        "Gluten (wheat), susu / dairy, telur / egg, kacang soya / soy (chocolate)",
+        "Crispy-edged cookies loaded with chocolate chips in every bite.",
+        "Gluten (wheat), dairy, egg, soy (chocolate)",
     ),
     "Tart Nenas": (
         22.00,
-        "Pastry lembut berinti serat nanas masak sendiri. / Melt-in-the-mouth pastry rolls filled with homemade pineapple jam.",
-        "Gluten (wheat), telur / egg, susu / dairy (mentega / butter)",
+        "Melt-in-the-mouth pastry rolls filled with homemade pineapple jam.",
+        "Gluten (wheat), egg, dairy (butter)",
     ),
     "Semperit": (
         15.00,
-        "Kuih lembut tradisional berasaskan tepung jagung, cair dalam mulut. / Traditional cornflour-based cookies, soft and melt-in-the-mouth.",
-        "Gluten (wheat), telur / egg, susu / dairy",
+        "Traditional cornflour-based cookies, soft and melt-in-the-mouth.",
+        "Gluten (wheat), egg, dairy",
     ),
     "Kuih Sugee": (
         16.00,
-        "Kuih kering berasaskan gandum suji dengan kacang di atasnya. / Nutty semolina cookies topped with an almond.",
-        "Gluten (wheat), kacang tree (almond), telur / egg, susu / dairy",
+        "Nutty semolina cookies topped with an almond.",
+        "Gluten (wheat), tree nuts (almond), egg, dairy",
     ),
 }
 
@@ -236,8 +236,7 @@ def parse_order_form(form):
         if qty and qty.isdigit() and int(qty) > 0:
             items.append((product_name, int(qty), price))
     if not items:
-        errors.append("Pilih sekurang-kurangnya satu kuih / "
-                      "Select at least one cookie with a quantity.")
+        errors.append("Select at least one cookie with a quantity.")
     return items, errors
 
 
@@ -251,15 +250,14 @@ def validate_details(form):
     postcode = form.get("postcode", "").strip()
 
     if not name:
-        errors.append("Nama diperlukan / Name is required.")
+        errors.append("Name is required.")
     if not phone:
-        errors.append("No. telefon diperlukan / Phone number is required.")
+        errors.append("Phone number is required.")
     if method == "delivery":
         if zone not in DELIVERY_FEES:
-            errors.append("Pilih zon penghantaran / Choose a delivery zone.")
+            errors.append("Choose a delivery zone.")
         if not address or not postcode:
-            errors.append("Alamat penuh dan poskod diperlukan untuk penghantaran / "
-                          "Full address and postcode are required for delivery.")
+            errors.append("Full address and postcode are required for delivery.")
     return {
         "name": name, "phone": phone, "method": method, "zone": zone,
         "address": address, "postcode": postcode,
