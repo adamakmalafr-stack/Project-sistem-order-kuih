@@ -106,10 +106,11 @@
 - **Data note:** the orders DB was wiped during testing (only curl test data
   existed) before Adam's real order (#29, Dec 6). The calendar and dashboards
   now contain only live orders placed via the site.
-- **Seller dashboard language policy (owner request, 2026-12-06):** all
-  seller-side pages (dashboard, revenue, orders, deliveries, recipes,
-  calculator, calendar) are English-only, no emojis. Customer-facing pages
-  (order form, review, payment, confirmation) remain bilingual MS/EN.
+- **Language policy final (owner request, 2026-12-06):** the ENTIRE app is
+  English-only now — seller pages and buyer pages alike. Cookie names keep
+  their traditional names (Almond London, Tart Nenas, Semperit, Kuih Sugee)
+  since those are product names, not interface language. Cookie descriptions
+  and form validation errors were rewritten in English too.
 - **Recipes display:** table shows 3 columns only (Ingredient, Per Jar,
   Cost per Jar) — unit cost is hidden from the table but still entered in
   the Add Ingredient form (it drives the per-jar cost math).
