@@ -120,6 +120,11 @@
   states), #F8FCFF ice white (card backgrounds). Replaced the old cream/
   orange Raya theme. Palette comment is documented at the top of each
   template's style block.
+- **Product names (owner request, 2026-12-06):** menu items are "Almond
+  London", "Chocolate Chip", "Tart Nenas", "Semperit", "Kuih Sugee".
+  Historical order/recipe rows were migrated to the new names, and cookie
+  image files renamed to match (almond_london.webp, chocolate_chip.webp,
+  tart_nenas.webp, semperit.webp, kuih_sugee.webp in static/cookies/).
 - **Dashboard background (owner request, 2026-12-06):** Raya-themed image
   (ketupat + mosque motif) added as seller dashboard background via
   `static/raya-bg.jpg`, rendered at 30% opacity with a fixed `body::before`
