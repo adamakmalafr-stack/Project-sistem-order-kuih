@@ -97,6 +97,10 @@
   unticked tasks regenerate when order counts change, ticked tasks (done=1)
   keep their text/state. Tick via the checkbox button on each day cell.
 - Week order counts derive from `orders.created_at` (Mon-Sun ISO weeks).
+- **Pre-model tally (owner request):** all orders placed before Jan 2027
+  (`CALENDAR_MODEL_START`) are counted into the model's first collection
+  week (Mon 4 Jan 2027), so the first bake week (Jan 11-17) always reflects
+  early/real orders like Adam's Dec 2026 order.
 - **Data note:** the orders DB was wiped during testing (only curl test data
   existed). The calendar and dashboards start empty — real orders placed via
   the live site will populate everything.
