@@ -7,8 +7,20 @@
   .ing-table input { width: 100%; min-width: 90px; }
   .ing-table td { vertical-align: middle; }
   .row-actions { display: flex; gap: 6px; }
+  .section-tabs { display: flex; gap: 8px; margin: 4px 0 16px; flex-wrap: wrap; }
+  .section-tabs a { background: #F2F2F2; border: 1px solid #BABCBF; border-radius: 999px; padding: 8px 18px; color: #14523B; text-decoration: none; font-weight: 600; font-size: 14px; }
+  .section-tabs a.active { background: #1E6B4E; color: #F8FCFF; border-color: #1E6B4E; }
+  .total-cost-line { font-size: 18px; }
+  .total-cost-line strong { color: #14523B; }
 {% endblock %}
 {% block content %}
+  <div class="section-tabs">
+    <a href="#recipes" onclick="showSection('recipes'); return false;" id="tab-recipes" class="active">Recipe Per Jar</a>
+    <a href="#calculator" onclick="showSection('calculator'); return false;" id="tab-calculator">Ingredient Calculator</a>
+    <a href="#photos" onclick="showSection('photos'); return false;" id="tab-photos">Cookie Photos</a>
+  </div>
+
+  <div id="section-recipes">
   <div class="card">
     <h2>Recipe Per Jar</h2>
     <p>Ingredients for <strong>one jar</strong> of each cookie. Every row is
@@ -45,31 +57,6 @@
       </form>
     {% endfor %}
 
-    <h3 style="margin-top:24px;">Cookie Photos</h3>
-    <p>Upload a photo for each cookie - it appears on the buyer's order form.
-    The placeholder frame shows until an image is uploaded. Re-uploading
-    replaces the current photo.</p>
-    {% for name in products %}
-      <div style="display:flex; gap:14px; align-items:center; padding:10px 0; border-bottom:1px solid #e3e7ec; flex-wrap:wrap;">
-        <div class="cookie-img-thumb">
-          {% if product_images.get(name) %}
-            <img src="{{ url_for('static', filename='cookies/' ~ product_images[name]) }}" alt="{{ name }}">
-          {% else %}
-            <span>🍪</span>
-          {% endif %}
-        </div>
-        <div style="flex:1; min-width:220px;">
-          <strong>{{ name }}</strong><br>
-          <span class="hint">{{ 'Photo uploaded' if product_images.get(name) else 'No photo yet' }}</span>
-          <form method="post" action="{{ url_for('upload_cookie_image') }}" enctype="multipart/form-data" style="margin-top:6px;">
-            <input type="hidden" name="product" value="{{ name }}">
-            <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp,.gif" required>
-            <button type="submit" class="btn small" style="margin-top:6px;">Upload</button>
-          </form>
-        </div>
-      </div>
-    {% endfor %}
-
     <h3 style="margin-top:24px;">Add Ingredient</h3>
     <form method="post" action="{{ url_for('add_recipe_item') }}">
       <p>
@@ -93,4 +80,82 @@
       <button type="submit" class="btn">Add</button>
     </form>
   </div>
+  </div>
+
+  <div id="section-calculator" style="display:none;">
+  <div class="card">
+    <h2>Ingredient Calculator</h2>
+    <p>Enter the number of jars per cookie - calculate a single batch or a
+    weekly plan at once.</p>
+
+    <form method="post" action="{{ url_for('calculator_page') }}">
+      <table>
+        <tr><th>Cookie</th><th>Number of Jars</th></tr>
+        {% for name in products %}
+        <tr>
+          <td>{{ name }}</td>
+          <td><input type="number" name="calc_{{ name }}" min="0" value="0" style="width:90px;"></td>
+        </tr>
+        {% endfor %}
+      </table>
+      <p class="hint">Tip: for a weekly plan, sum the coming week's orders into the quantities above.</p>
+      <button type="submit" class="btn">Calculate</button>
+    </form>
+  </div>
+
+  {% if result %}
+  <div class="card">
+    <h2>Shopping List ({{ 'weekly' if result['mode'] == 'weekly' else 'batch' }})</h2>
+    <table>
+      <tr><th>Ingredient</th><th>Total Needed</th></tr>
+      {% for ing, amount in result['totals'] %}
+      <tr><td>{{ ing }}</td><td><strong>{{ "%.1f"|format(amount) }}</strong></td></tr>
+      {% endfor %}
+    </table>
+    <p class="total-cost-line">Total ingredient cost:
+      <strong>RM {{ "%.2f"|format(result['total_cost']) }}</strong></p>
+    <p class="hint">Based on the recipes saved above.</p>
+  </div>
+  {% endif %}
+  </div>
+
+  <div id="section-photos" style="display:none;">
+  <div class="card">
+    <h2>Cookie Photos</h2>
+    <p>Upload a photo for each cookie - it appears on the buyer's order form.
+    The placeholder frame shows until an image is uploaded. Re-uploading
+    replaces the current photo.</p>
+    {% for name in products %}
+      <div style="display:flex; gap:14px; align-items:center; padding:10px 0; border-bottom:1px solid #e3e7ec; flex-wrap:wrap;">
+        <div class="cookie-img-thumb">
+          {% if product_images.get(name) %}
+            <img src="{{ url_for('static', filename='cookies/' ~ product_images[name]) }}" alt="{{ name }}">
+          {% else %}
+            <span>🍪</span>
+          {% endif %}
+        </div>
+        <div style="flex:1; min-width:220px;">
+          <strong>{{ name }}</strong><br>
+          <span class="hint">{{ 'Photo uploaded' if product_images.get(name) else 'No photo yet' }}</span>
+          <form method="post" action="{{ url_for('upload_cookie_image') }}" enctype="multipart/form-data" style="margin-top:6px;">
+            <input type="hidden" name="product" value="{{ name }}">
+            <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp,.gif" required>
+            <button type="submit" class="btn small" style="margin-top:6px;">Upload</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  </div>
+
+  <script>
+    function showSection(name) {
+      ['recipes', 'calculator', 'photos'].forEach(function (s) {
+        document.getElementById('section-' + s).style.display = (s === name) ? 'block' : 'none';
+        document.getElementById('tab-' + s).classList.toggle('active', s === name);
+      });
+    }
+    // Show calculator/photos section when arriving after a calculation or upload.
+    {% if result %}showSection('calculator');{% endif %}
+  </script>
 {% endblock %}

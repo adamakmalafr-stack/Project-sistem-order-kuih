@@ -577,11 +577,17 @@ def delete_product_recipe():
 
 @app.route("/dashboard/calculator", methods=["GET", "POST"])
 def calculator_page():
+    """Calculator now lives inside the Recipes page; render that template."""
     db = get_db()
     rows = db.execute("SELECT * FROM recipe_items").fetchall()
     by_product = {}
     for r in rows:
         by_product.setdefault(r["product"], []).append(r)
+    cost_by_product = {
+        p: sum(i["per_jar"] * i["unit_cost"] for i in items)
+        for p, items in by_product.items()
+    }
+    product_images = {n: cookie_image_filename(n) for n in PRODUCTS}
 
     result = None
     if request.method == "POST":
@@ -607,7 +613,9 @@ def calculator_page():
             "totals": sorted(totals.items()),
             "total_cost": total_cost,
         }
-    return render_template("calculator.html", by_product=by_product,
+    return render_template("recipes.html", by_product=by_product,
+                           cost_by_product=cost_by_product,
+                           product_images=product_images,
                            products=PRODUCTS, result=result)
 
 
