@@ -35,22 +35,22 @@ PRODUCTS = {
         "Tree nuts (almond), dairy, gluten (wheat), egg",
     ),
     "Chocolate Chip": (
-        25.00,
+        30.00,
         "Crispy-edged cookies loaded with chocolate chips in every bite.",
         "Gluten (wheat), dairy, egg, soy (chocolate)",
     ),
     "Tart Nenas": (
-        25.00,
+        30.00,
         "Melt-in-the-mouth pastry rolls filled with homemade pineapple jam.",
         "Gluten (wheat), egg, dairy (butter)",
     ),
     "Semperit": (
-        25.00,
+        30.00,
         "Traditional cornflour-based cookies, soft and melt-in-the-mouth.",
         "Gluten (wheat), egg, dairy",
     ),
     "Kuih Sugee": (
-        25.00,
+        30.00,
         "Nutty semolina cookies topped with an almond.",
         "Gluten (wheat), tree nuts (almond), egg, dairy",
     ),
