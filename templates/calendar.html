@@ -18,20 +18,17 @@
 {% block content %}
   <div class="card">
     <h2>Baking Calendar</h2>
-    <p>One bake cycle spans two weeks. Orders collected this week are baked next
-    cycle, with baking days named after the actual cookie types ordered.</p>
+    <p>One bake cycle fits a single week. Orders collected last week are baked
+    this week, with baking days named after the actual cookie types ordered.</p>
     <table>
       <tr><th>Day</th><th>Task</th></tr>
-      <tr><td>Friday (week 1)</td><td>Ingredient purchasing</td></tr>
-      <tr><td>Saturday (week 1)</td><td>Knead the cycle's doughs</td></tr>
-      <tr><td>Sunday (week 1)</td><td>Baking day 1 (first cookie type from the orders)</td></tr>
-      <tr><td>Monday, Tuesday (week 2)</td><td>Baking continues (next cookie types)</td></tr>
-      <tr><td>Wednesday (week 2)</td><td>Posting - OR baking if more than 3 cookie types (2 types/day)</td></tr>
-      <tr><td>Thursday (week 2)</td><td>Rest (if Wed was posting) - otherwise posting day</td></tr>
+      <tr><td>Monday</td><td>Ingredient purchasing</td></tr>
+      <tr><td>Tuesday</td><td>Knead the cycle's doughs</td></tr>
+      <tr><td>Wednesday to Saturday</td><td>Baking days (one cookie type per day, taken from the orders)</td></tr>
+      <tr><td>Sunday</td><td>Extra day: bakes overflow if there are more than 4 cookie types, otherwise rest day</td></tr>
     </table>
-    <p class="hint">Baking slots follow the cookies actually ordered that week
-    (e.g. Sunday = Almond London, Monday = Chocolate Chip, Tuesday = Tarts).
-    More than 3 types: one day bakes 2 types as needed. Orders so far: {{ total_orders }}</p>
+    <p class="hint">Posting happens on the first day after the last baking day.
+    Orders so far: {{ total_orders }}</p>
   </div>
 
   {% for m in months %}

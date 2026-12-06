@@ -623,10 +623,10 @@ def calculator_page():
 # into the model's first collection week (the first week of January).
 CALENDAR_MODEL_START = date(2027, 1, 1)
 
-# A full bake cycle spans two calendar weeks: it starts on Friday of the week
-# after order collection closes, and the bake/post days run into the next
-# week's Monday-Thursday. Friday is day 0 of a cycle.
-BAKE_DAYS = [6, 0, 1]  # Sunday, Monday, Tuesday (regular baking slots)
+# A full bake cycle now fits ONE week: Mon (purchase) + Tue (knead) +
+# Wed/Thu/Fri/Sat baking, Sunday as the extra/flex day. Orders collected the
+# previous week are baked in this cycle.
+BAKE_DAYS = [2, 3, 4, 5]  # Wednesday, Thursday, Friday, Saturday (baking slots)
 
 
 def week_order_counts():
@@ -674,50 +674,34 @@ def week_cookies(db, collect_monday):
 def cycle_bake_schedule(day, week_counts, db):
     """Return the task list for one calendar day, or [] if the day is idle.
 
-    A cycle = Fri (purchase) + Sat (knead) + Sun (bake slot 1) in week A, then
-    Mon, Tue (+ Wed/Thu when needed) continue baking in week B, and posting /
-    rest close the cycle. Bake slots are assigned actual cookie types from
-    the week's orders: one type per slot; if there are more types than slots,
-    extra types share days (max 2 types per day).
+    One-week cycle: Mon (purchase) + Tue (knead) + Wed/Thu/Fri/Sat baking
+    (cookie types taken from the previous week's orders, in menu order),
+    Sun = extra/flex day: it bakes the overflow when needed, otherwise it is
+    a rest day. Posting happens right after the last baking day.
     """
     weekday = day.weekday()  # Mon=0 ... Sun=6
 
-    # Which collection week feeds the cycle that covers `day`?
-    # Cycle structure:
-    #   week A: Fri=buy, Sat=knead, Sun=bake1
-    #   week B: Mon=bake2, Tue=bake3, Wed=post (or bake if >3 types),
-    #           Thu=rest (or post when Wed was used for baking)
-    # The cycle's week B is the week containing `day` when day is Mon-Thu;
-    # it's the FOLLOWING week when day is Fri-Sun.
-    if weekday >= 4:  # Fri, Sat, Sun -> cycle starts here (week A)
-        week_b_monday = day + timedelta(days=(7 - weekday) % 7 + 1 if weekday == 6 else (7 - weekday))
-        # Friday: next Monday is +3; Saturday: +2; Sunday: +1
-        week_b_monday = day + timedelta(days={4: 3, 5: 2, 6: 1}[weekday])
-        bake_monday = week_b_monday  # cookie source = orders of the week before week A
-    else:  # Mon-Thu -> this week is week B of a cycle started last Friday
-        week_b_monday = day - timedelta(days=day.weekday())
-        bake_monday = week_b_monday - timedelta(days=7)  # Friday of week A
+    # This week's Monday: the cycle covers this whole week.
+    cycle_monday = day - timedelta(days=weekday)
+    # Cookie source: the collection week = the week before this cycle week.
+    collect_monday = cycle_monday - timedelta(days=7)
 
-    cookies = week_cookies(db, bake_monday)
+    cookies = week_cookies(db, collect_monday)
     if not cookies:
         return []
 
     n_types = len(cookies)
     total_jars = sum(q for _, q in cookies)
     # Order count driving the cycle = orders tallied for the collection week.
-    n_bake_week = week_counts.get(bake_monday, 0)
+    n_bake_week = week_counts.get(collect_monday, 0)
     if n_bake_week == 0:
         # Fallback: orders exist but were placed before the tally window;
         # use total jar count so the cycle still shows meaningful numbers.
         n_bake_week = total_jars
 
-    # Assign cookies to slots in chronological order, with per-day
-    # "Name xQty" labels. Regular slots: Sun (week A), Mon/Tue (week B).
-    # More than 3 types: Wed (and Thu if needed) bake 2 types/day,
-    # posting moves to Thu (or the next available day).
-    busy = n_types > 3
-
-    slots = [6, 0, 1]  # Sun, Mon, Tue (by weekday)
+    # Assign cookies to baking slots: Wed, Thu, Fri, Sat (1 type/day), with
+    # Sunday as the overflow/flex slot (2 types/day if needed).
+    slots = [2, 3, 4, 5]  # Wed, Thu, Fri, Sat (by weekday)
     assignment = {}  # weekday -> list of "Name xQty" strings
     idx = 0
     for slot in slots:
@@ -726,49 +710,34 @@ def cycle_bake_schedule(day, week_counts, db):
         name, qty = cookies[idx]
         assignment.setdefault(slot, []).append(f"{name} x{qty}")
         idx += 1
-    extra_slots = [2, 3]  # Wed, Thu overflow (2 types/day)
-    for slot in extra_slots:
-        if idx >= n_types:
-            break
+    if idx < n_types:  # overflow onto Sunday (up to 2 types)
         name, qty = cookies[idx]
-        assignment.setdefault(slot, []).append(f"{name} x{qty}")
+        assignment.setdefault(6, []).append(f"{name} x{qty}")
         idx += 1
-        if idx < n_types and len(assignment[slot]) < 2:
+        if idx < n_types:
             name, qty = cookies[idx]
-            assignment[slot].append(f"{name} x{qty}")
+            assignment[6].append(f"{name} x{qty}")
             idx += 1
 
     def cookie_list(names):
         return ", ".join(names)
 
-    if weekday == 4:  # Friday (week A)
+    if weekday == 0:  # Monday
         return [f"Ingredient purchasing day (for {n_bake_week} orders / {n_types} cookie types)"]
-    if weekday == 5:  # Saturday (week A)
+    if weekday == 1:  # Tuesday
         return ["Knead dough day (dough for this cycle's bakes)"]
-    if weekday == 6:  # Sunday (week A) - first baking day
-        names = assignment.get(6, [])
-        if names:
-            return [f"Baking day: {cookie_list(names)}"]
-        return []
-    if weekday in (0, 1):  # Monday, Tuesday (week B)
+    if weekday in (2, 3, 4, 5):  # Wednesday-Saturday: regular baking slots
         names = assignment.get(weekday, [])
         if names:
             return [f"Baking day: {cookie_list(names)}"]
-        return [f"Spare baking day (no cookie type left to bake)"]
-    if weekday == 2:  # Wednesday (week B)
-        names = assignment.get(2, [])
+        # No cookie left for this slot: it becomes the posting day.
+        return ["Posting day (courier runs & pickup handovers)"]
+    if weekday == 6:  # Sunday: extra/flex day
+        names = assignment.get(6, [])
         if names:
-            return [f"Baking day: {cookie_list(names)}"]
-        if not busy:
-            return ["Posting day (courier runs & pickup handovers)"]
-        return []
-    if weekday == 3:  # Thursday (week B)
-        names = assignment.get(3, [])
-        if names:
-            return [f"Baking day: {cookie_list(names)}"]
-        if not busy:
-            return [f"Rest day (earned because {n_bake_week} <= {BUSY_WEEK_ORDER_LIMIT} orders)"]
-        return ["Posting day (busy week - posting moved here)"]
+            return [f"Extra baking day: {cookie_list(names)} (overflow from the week)"]
+        # All types already baked: Sunday is the rest day.
+        return [f"Rest day (earned because {n_bake_week} <= {BUSY_WEEK_ORDER_LIMIT} orders)"]
     return []
 
 
