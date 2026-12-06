@@ -623,6 +623,11 @@ def calculator_page():
 # into the model's first collection week (the first week of January).
 CALENDAR_MODEL_START = date(2027, 1, 1)
 
+# The single baking window: all pre-model orders bake in this week.
+# Owner request: keep the bake window to the second week of January 2027
+# (Mon 11 Jan - Sun 17 Jan) so the demo calendar shows one populated cycle.
+BAKE_WINDOW_MONDAY = date(2027, 1, 11)
+
 # A full bake cycle now fits ONE week: Mon (purchase) + Tue (knead) +
 # Wed/Thu/Fri/Sat baking, Sunday as the extra/flex day. Orders collected the
 # previous week are baked in this cycle.
@@ -681,8 +686,12 @@ def cycle_bake_schedule(day, week_counts, db):
     """
     weekday = day.weekday()  # Mon=0 ... Sun=6
 
-    # This week's Monday: the cycle covers this whole week.
+    # Owner request: only the fixed bake window week (Mon 11 - Sun 17 Jan 2027)
+    # generates tasks; all other weeks stay empty.
     cycle_monday = day - timedelta(days=weekday)
+    if cycle_monday != BAKE_WINDOW_MONDAY:
+        return []
+
     # Cookie source: the collection week = the week before this cycle week.
     collect_monday = cycle_monday - timedelta(days=7)
 
