@@ -113,6 +113,13 @@
 - **Recipes display:** table shows 3 columns only (Ingredient, Per Jar,
   Cost per Jar) — unit cost is hidden from the table but still entered in
   the Add Ingredient form (it drives the per-jar cost math).
+- **Color theme (owner request, 2026-12-06):** all pages use the owner's
+  8-color palette: #84888C medium grey, #BABCBF silver, #F2F2F2 off-white,
+  #164DF2 bright royal blue (primary/accents), #486CD9 periwinkle (hover),
+  #5A73B1 steel blue (delivery badges), #3DF2E0 bright aqua (ready/done
+  states), #F8FCFF ice white (card backgrounds). Replaced the old cream/
+  orange Raya theme. Palette comment is documented at the top of each
+  template's style block.
 
 ## Knowledge for New Sessions
 
