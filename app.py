@@ -105,7 +105,7 @@ def upload_cookie_image():
     return redirect(url_for("recipes_page"))
 
 # Share of revenue paid to helpers (constant per business decision).
-WORKER_SALARY_RATE = 0.20
+WORKER_SALARY_RATE = 0.15
 
 # Share of revenue reserved for miscellaneous operating costs (packaging,
 # labels, transport top-ups, etc.).
