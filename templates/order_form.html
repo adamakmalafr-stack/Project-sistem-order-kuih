@@ -10,8 +10,8 @@
        greys #84888C / #BABCBF / #F2F2F2, royal blue #164DF2 accents. */
     * { box-sizing: border-box; }
     body { font-family: 'Segoe UI', Arial, sans-serif; background: #F2F2F2; color: #2b2f33; margin: 0; padding: 0 20px 30px; }
-    .banner { position: relative; margin: 0 -20px 0; padding: 26px 40px 18px; background: linear-gradient(180deg, #BFE3CC 0%, #EAF4EC 100%); border-bottom: 2px solid #1E6B4E; }
-    .banner::before { content: ""; position: absolute; inset: 0; background: url('{{ url_for("static", filename="raya-bg.jpg") }}') center / cover no-repeat; opacity: 0.9; }
+    .banner { position: relative; margin: 0 -20px 0; padding: 26px 40px 18px; background: #F5EFDF; border-bottom: 2px solid #1E6B4E; }
+    .banner::before { content: ""; position: absolute; inset: 0; background: url('{{ url_for("static", filename="banner-pattern.svg") }}') repeat-x center / auto 100%; }
     .banner h1 { position: relative; margin: 0; color: #14523B; font-size: 26px; }
     .banner p { position: relative; color: #2f5d4a; margin: 6px 0 0; }
     .wrap { max-width: 760px; margin: 0 auto; }
