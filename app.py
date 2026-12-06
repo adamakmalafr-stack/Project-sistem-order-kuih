@@ -104,8 +104,12 @@ def upload_cookie_image():
             file.save(COOKIE_IMG_DIR / (slugify(product) + ext))
     return redirect(url_for("recipes_page"))
 
-# Share of the selling price paid to helpers (constant per business decision).
-WORKER_SALARY_RATE = 0.15
+# Share of revenue paid to helpers (constant per business decision).
+WORKER_SALARY_RATE = 0.25
+
+# Share of revenue reserved for miscellaneous operating costs (packaging,
+# labels, transport top-ups, etc.).
+OTHERS_RATE = 0.10
 
 # Baking calendar: orders collected this week are baked next week.
 # Fixed weekly rhythm (weekday numbers: Mon=0 ... Sun=6):
@@ -400,10 +404,15 @@ def revenue_split():
         " FROM order_items oi WHERE oi.order_id = orders.id)), 0) FROM orders"
     ).fetchone()[0]
     revenue = sales + fees
-    profit = revenue - ingredient_cost - salary
+    salary = revenue * WORKER_SALARY_RATE  # constant % of total revenue
+    # Others: packaging, labels, transport top-ups, etc. - a fixed share of
+    # revenue reserved for miscellaneous operating costs.
+    others = revenue * OTHERS_RATE
+    profit = revenue - ingredient_cost - salary - others
     return {
         "revenue": revenue, "sales": sales, "fees": fees,
         "ingredient_cost": ingredient_cost, "salary": salary,
+        "others": others,
         "profit": profit, "order_count": db.execute(
             "SELECT COUNT(*) FROM orders").fetchone()[0],
     }
@@ -412,7 +421,8 @@ def revenue_split():
 @app.route("/dashboard/revenue")
 def revenue_page():
     return render_template("revenue.html", split=revenue_split(),
-                           worker_rate=int(WORKER_SALARY_RATE * 100))
+                           worker_rate=int(WORKER_SALARY_RATE * 100),
+                           others_rate=int(OTHERS_RATE * 100))
 
 
 @app.route("/dashboard/orders")

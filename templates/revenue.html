@@ -21,22 +21,29 @@
         <td>Worker salary</td>
         <td><strong>RM {{ "%.2f"|format(split['salary']) }}</strong></td>
         <td>{{ worker_rate }}%</td>
-        <td>Constant {{ worker_rate }}% of product sales</td>
+        <td>Constant {{ worker_rate }}% of total revenue</td>
+      </tr>
+      <tr>
+        <td>Others</td>
+        <td><strong>RM {{ "%.2f"|format(split['others']) }}</strong></td>
+        <td>{{ others_rate }}%</td>
+        <td>Packaging, labels, transport top-ups and other operating costs ({{ others_rate }}% of revenue)</td>
       </tr>
       <tr>
         <td>Profit</td>
         <td><strong>RM {{ "%.2f"|format(split['profit']) }}</strong></td>
         <td>{{ "%.1f"|format((split['profit'] / split['revenue'] * 100) if split['revenue'] else 0) }}%</td>
-        <td>What's left after ingredients and salary</td>
+        <td>What's left after ingredients, salary and others</td>
       </tr>
     </table>
-    <p class="hint">Delivery fees (RM {{ "%.2f"|format(split['fees']) }}) count toward revenue but not the salary base.</p>
+    <p class="hint">Delivery fees collected (RM {{ "%.2f"|format(split['fees']) }}) count toward revenue and the salary base.</p>
   </div>
 
   <div class="card">
     <h2>Detail</h2>
     <p>Product sales: RM {{ "%.2f"|format(split['sales']) }}<br>
        Delivery fees collected: RM {{ "%.2f"|format(split['fees']) }}</p>
-    <p class="hint">To change the salary rate, edit <code>WORKER_SALARY_RATE</code> in app.py.</p>
+    <p class="hint">To change the rates, edit <code>WORKER_SALARY_RATE</code> and
+    <code>OTHERS_RATE</code> in app.py.</p>
   </div>
 {% endblock %}
