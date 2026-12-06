@@ -3,40 +3,50 @@
 {% block nav_deliveries %}active{% endblock %}
 {% block content %}
   <div class="stats">
-    <div class="stat"><div class="num">{{ deliveries|length }}</div><div class="lbl">Delivery Orders (in progress)</div></div>
+    <div class="stat"><div class="num">{{ deliveries | rejectattr('status', 'equalto', 'delivered') | list | length }}</div><div class="lbl">Delivery Orders (in progress)</div></div>
     <div class="stat"><div class="num">{{ zones['semenanjung'] }}</div><div class="lbl">Semenanjung (RM5)</div></div>
     <div class="stat"><div class="num">{{ zones['borneo'] }}</div><div class="lbl">Borneo (RM10)</div></div>
   </div>
 
   <div class="card">
     <h2>Delivery List</h2>
-    {% if not deliveries %}
-      <p>No delivery orders yet.</p>
-    {% endif %}
+    <p class="hint">Choosing <strong>delivered</strong> asks for confirmation,
+    then moves the order to the Delivered Orders section below.</p>
+  </div>
+
+  <div class="order-grid">
     {% for o in deliveries %}
       {% if o['status'] != 'delivered' %}
-      <h3>Order #{{ o['id'] }} - {{ o['customer_name'] }}
-        <span class="badge {{ o['status'] }}">{{ o['status']|upper }}</span></h3>
-      <p><strong>{{ o['address'] }}, {{ o['postcode'] }}</strong> ({{ 'Semenanjung' if o['zone'] == 'semenanjung' else 'Borneo' }})<br>
-         {{ o['phone'] }} - RM {{ "%.2f"|format(o['total']) }}</p>
-      <form method="post" action="{{ url_for('update_status', order_id=o['id']) }}" class="inline"
-            onsubmit="return confirmDelivered(this, {{ o['id'] }});">
-        <input type="hidden" name="back" value="{{ url_for('deliveries_page') }}">
-        <label>Status:</label>
-        <select name="status" onchange="this.form.submit()">
-          {% for s in statuses %}
-          <option value="{{ s }}" {% if s == o['status'] %}selected{% endif %}>{{ s }}</option>
+      <div class="order-card">
+        <div class="head">
+          <span class="title">Order #{{ o['id'] }} &bull; {{ o['customer_name'] }}</span>
+          <span class="total">RM {{ "%.2f"|format(o['total']) }}</span>
+        </div>
+        <div>
+          <span class="badge {{ o['status'] }}">{{ o['status']|upper }}</span>
+          <span class="badge" style="background:#F2F2F2;color:#555;">{{ 'Semenanjung' if o['zone'] == 'semenanjung' else 'Borneo' }}</span>
+        </div>
+        <div class="meta"><strong>{{ o['address'] }}, {{ o['postcode'] }}</strong></div>
+        <div class="meta">{{ o['phone'] }}</div>
+        <div class="items">
+          {% for i in items_by_order.get(o['id'], []) %}
+          <div class="item-row"><span class="qty-chip">{{ i['quantity'] }}x</span><span>{{ i['product'] }}</span></div>
           {% endfor %}
-        </select>
-        <input type="hidden" name="confirm" value="">
-      </form>
-      <table>
-        <tr><th>Cookie</th><th>Quantity</th></tr>
-        {% for i in items_by_order.get(o['id'], []) %}
-        <tr><td>{{ i['product'] }}</td><td>{{ i['quantity'] }}</td></tr>
-        {% endfor %}
-      </table>
-      <hr>
+        </div>
+        <div class="foot">
+          <a class="wa-btn" href="https://wa.me/{{ o['phone'] | regex_replace('[^0-9]', '') }}">{{ o['phone'] }}</a>
+          <form method="post" action="{{ url_for('update_status', order_id=o['id']) }}" class="inline" id="status-form-d{{ o['id'] }}">
+            <input type="hidden" name="back" value="{{ url_for('deliveries_page') }}">
+            <input type="hidden" name="confirm" value="" id="confirm-d{{ o['id'] }}">
+            <label>Status:</label>
+            <select name="status" onchange="changeStatus({{ o['id'] }}, 'd')">
+              {% for s in statuses %}
+              <option value="{{ s }}" {% if s == o['status'] %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </form>
+        </div>
+      </div>
       {% endif %}
     {% endfor %}
   </div>
@@ -48,37 +58,54 @@
       <p>No delivered orders yet. Mark an order as "delivered" (with confirmation)
       and it will appear here.</p>
     {% endif %}
+  </div>
+
+  <div class="order-grid">
     {% for o in delivered %}
-      <h3>Order #{{ o['id'] }} - {{ o['customer_name'] }}
-        <span class="badge delivered">DELIVERED</span></h3>
-      <p><strong>{{ o['address'] }}, {{ o['postcode'] }}</strong> ({{ 'Semenanjung' if o['zone'] == 'semenanjung' else 'Borneo' }})<br>
-         {{ o['phone'] }} - RM {{ "%.2f"|format(o['total']) }}</p>
-      <table>
-        <tr><th>Cookie</th><th>Quantity</th></tr>
+    <div class="order-card">
+      <div class="head">
+        <span class="title">Order #{{ o['id'] }} &bull; {{ o['customer_name'] }}</span>
+        <span class="total">RM {{ "%.2f"|format(o['total']) }}</span>
+      </div>
+      <div>
+        <span class="badge delivered">DELIVERED</span>
+        {% if o['method'] == 'delivery' %}
+        <span class="badge" style="background:#F2F2F2;color:#555;">{{ 'Semenanjung' if o['zone'] == 'semenanjung' else 'Borneo' }}</span>
+        {% else %}
+        <span class="badge pickup">PICKUP</span>
+        {% endif %}
+      </div>
+      {% if o['method'] == 'delivery' %}
+      <div class="meta"><strong>{{ o['address'] }}, {{ o['postcode'] }}</strong></div>
+      {% endif %}
+      <div class="meta">{{ o['phone'] }}</div>
+      <div class="items">
         {% for i in items_by_order.get(o['id'], []) %}
-        <tr><td>{{ i['product'] }}</td><td>{{ i['quantity'] }}</td></tr>
+        <div class="item-row"><span class="qty-chip">{{ i['quantity'] }}x</span><span>{{ i['product'] }}</span></div>
         {% endfor %}
-      </table>
+      </div>
       <form method="post" action="{{ url_for('save_notes', order_id=o['id']) }}">
-        <label>Notes:</label>
-        <textarea name="notes" rows="3" placeholder="e.g. left with guard, customer paid cash on delivery...">{{ o['notes'] or '' }}</textarea>
-        <button type="submit" class="btn small">Save Notes</button>
+        <label style="font-weight:700;color:#14523B;">Notes</label>
+        <textarea name="notes" rows="3" style="width:100%;" placeholder="e.g. left with guard, customer paid cash on delivery...">{{ o['notes'] or '' }}</textarea>
+        <button type="submit" class="btn small" style="margin-top:8px;">Save Notes</button>
       </form>
-      <hr>
+    </div>
     {% endfor %}
   </div>
 
   <script>
-    function confirmDelivered(form, orderId) {
+    function changeStatus(orderId, prefix) {
+      prefix = prefix || '';
+      const form = document.getElementById('status-form-' + prefix + orderId);
       const status = form.querySelector('select[name="status"]').value;
-      if (status !== 'delivered') return true;
-      const ok = window.confirm(
-        'Confirm order #' + orderId + ' as DELIVERED? It will move to the Delivered Orders section.'
-      );
-      if (ok) {
-        form.querySelector('input[name="confirm"]').value = 'delivered';
+      if (status === 'delivered') {
+        const ok = window.confirm(
+          'Confirm order #' + orderId + ' as DELIVERED? It will move to the Delivered Orders section.'
+        );
+        if (!ok) return;
+        document.getElementById('confirm-' + prefix + orderId).value = 'delivered';
       }
-      return ok;
+      form.submit();
     }
   </script>
 {% endblock %}

@@ -7,6 +7,7 @@ recipes, ingredient calculator) plus a 60-day baking calendar that turns the
 week's orders into next week's bake/post schedule with tickable tasks.
 """
 import calendar as calmod
+import re
 import secrets
 import sqlite3
 from datetime import date, timedelta
@@ -18,6 +19,11 @@ DB_PATH = Path(__file__).parent / "orders.db"
 
 app = Flask(__name__)
 app.secret_key = secrets.token_hex(16)
+
+
+@app.template_filter("regex_replace")
+def regex_replace(value, pattern, replacement):
+    return re.sub(pattern, replacement, str(value))
 
 # Menu: name -> (price RM per container, description, allergens).
 # Sellers can edit this list. Descriptions show on the customer page.

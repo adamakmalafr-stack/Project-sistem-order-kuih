@@ -4,49 +4,62 @@
 {% block content %}
   <div class="card">
     <h2>All Orders</h2>
+    <p class="hint">Changing a status applies immediately. Choosing
+    <strong>delivered</strong> asks for confirmation, then moves the order to
+    the <a href="{{ url_for('deliveries_page') }}">Deliveries</a> page.</p>
+  </div>
+
+  <div class="order-grid">
     {% for o in orders %}
       {% if o['status'] != 'delivered' %}
-      <h3>Order #{{ o['id'] }} - {{ o['customer_name'] }}
-        <span class="badge {{ o['method'] }}">{{ 'DELIVERY' if o['method'] == 'delivery' else 'PICKUP' }}</span>
-        <span class="badge {{ o['status'] }}">{{ o['status']|upper }}</span></h3>
-      <p>{{ o['phone'] }} - RM {{ "%.2f"|format(o['total']) }} -
-         {{ 'Card' if o['payment_method'] == 'card' else 'DuitNow QR' }}
-      {% if o['method'] == 'delivery' %}<br>{{ o['address'] }}, {{ o['postcode'] }} ({{ 'Semenanjung' if o['zone'] == 'semenanjung' else 'Borneo' }}){% endif %}</p>
-      <form method="post" action="{{ url_for('update_status', order_id=o['id']) }}" class="inline"
-            onsubmit="return confirmStatus(this, {{ o['id'] }});">
-        <input type="hidden" name="back" value="{{ url_for('orders_page') }}">
-        <label>Status:</label>
-        <select name="status" onchange="this.form.submit()">
-          {% for s in statuses %}
-          <option value="{{ s }}" {% if s == o['status'] %}selected{% endif %}>{{ s }}</option>
+      <div class="order-card">
+        <div class="head">
+          <span class="title">Order #{{ o['id'] }} &bull; {{ o['customer_name'] }}</span>
+          <span class="total">RM {{ "%.2f"|format(o['total']) }}</span>
+        </div>
+        <div>
+          <span class="badge {{ o['method'] }}">{{ 'DELIVERY' if o['method'] == 'delivery' else 'PICKUP' }}</span>
+          <span class="badge {{ o['status'] }}">{{ o['status']|upper }}</span>
+          <span class="badge" style="background:#F2F2F2;color:#555;">{{ 'Card' if o['payment_method'] == 'card' else 'DuitNow QR' }}</span>
+        </div>
+        {% if o['method'] == 'delivery' %}
+        <div class="meta">{{ o['address'] }}, {{ o['postcode'] }} ({{ 'Semenanjung' if o['zone'] == 'semenanjung' else 'Borneo' }})</div>
+        {% endif %}
+        <div class="items">
+          {% for i in items_by_order.get(o['id'], []) %}
+          <div class="item-row"><span class="qty-chip">{{ i['quantity'] }}x</span><span>{{ i['product'] }}</span></div>
           {% endfor %}
-        </select>
-        <input type="hidden" name="confirm" value="">
-      </form>
-      <table>
-        <tr><th>Cookie</th><th>Quantity</th></tr>
-        {% for i in items_by_order.get(o['id'], []) %}
-        <tr><td>{{ i['product'] }}</td><td>{{ i['quantity'] }}</td></tr>
-        {% endfor %}
-      </table>
-      <hr>
+        </div>
+        <div class="foot">
+          <a class="wa-btn" href="https://wa.me/{{ o['phone'] | replace('+','') | regex_replace('[^0-9]', '') }}">{{ o['phone'] }}</a>
+          <form method="post" action="{{ url_for('update_status', order_id=o['id']) }}" class="inline" id="status-form-{{ o['id'] }}">
+            <input type="hidden" name="back" value="{{ url_for('orders_page') }}">
+            <input type="hidden" name="confirm" value="" id="confirm-{{ o['id'] }}">
+            <label>Status:</label>
+            <select name="status" onchange="changeStatus({{ o['id'] }})">
+              {% for s in statuses %}
+              <option value="{{ s }}" {% if s == o['status'] %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </form>
+        </div>
+      </div>
       {% endif %}
     {% endfor %}
-    <p class="hint">Delivered orders move to the <a href="{{ url_for('deliveries_page') }}">Deliveries</a> page.</p>
   </div>
 
   <script>
-    function confirmStatus(form, orderId) {
+    function changeStatus(orderId) {
+      const form = document.getElementById('status-form-' + orderId);
       const status = form.querySelector('select[name="status"]').value;
-      if (status !== 'delivered') return true;
-      // Second confirmation before marking as delivered.
-      const ok = window.confirm(
-        'Confirm order #' + orderId + ' as DELIVERED? It will move to the Deliveries page.'
-      );
-      if (ok) {
-        form.querySelector('input[name="confirm"]').value = 'delivered';
+      if (status === 'delivered') {
+        const ok = window.confirm(
+          'Confirm order #' + orderId + ' as DELIVERED? It will move to the Deliveries page.'
+        );
+        if (!ok) return;  // user cancelled; nothing submitted
+        document.getElementById('confirm-' + orderId).value = 'delivered';
       }
-      return ok;
+      form.submit();  // explicit JS submit so the confirm field is set correctly
     }
   </script>
 {% endblock %}
