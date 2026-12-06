@@ -731,23 +731,25 @@ def cycle_bake_schedule(day, week_counts, db):
     def cookie_list(names):
         return ", ".join(names)
 
+    # Tasks are "Title|Detail" pairs: the template renders the title bold on
+    # its own line, with the elaboration on a second line.
     if weekday == 0:  # Monday
-        return [f"Ingredient purchasing day (for {n_bake_week} orders / {n_types} cookie types)"]
+        return [f"Ingredient Procurement|For {n_bake_week} orders / {n_types} cookie types"]
     if weekday == 1:  # Tuesday
-        return ["Knead dough day (dough for this cycle's bakes)"]
+        return ["Knead Dough Day|Prepare the dough for this cycle's bakes"]
     if weekday in (2, 3, 4, 5):  # Wednesday-Saturday: regular baking slots
         names = assignment.get(weekday, [])
         if names:
-            return [f"Baking day: {cookie_list(names)}"]
+            return [f"Baking Day|{cookie_list(names)}"]
         # No cookie left for this slot: it becomes the posting day.
-        return ["Posting day (courier runs & pickup handovers)"]
+        return ["Posting Day|Courier runs & pickup handovers"]
     if weekday == 6:  # Sunday: extra/flex day
         names = assignment.get(6, [])
         if names:
-            return [f"Extra baking day: {cookie_list(names)} (overflow from the week)"]
+            return [f"Extra Baking Day|{cookie_list(names)} (overflow from the week)"]
         # All types already baked: Sunday is the rest day. Rest is earned when
         # the week's orders are within BUSY_WEEK_ORDER_LIMIT (see README).
-        return ["Rest day"]
+        return ["Rest Day|No overflow to bake this week"]
     return []
 
 
