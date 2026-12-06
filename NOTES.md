@@ -38,7 +38,7 @@
   Orders, Deliveries, Recipes, Calculator) via shared `seller_base.html`.
 - **Revenue split (updated 2026-12-06, owner request):** four categories —
   ingredient procurement (real cost from recipes × ordered quantities),
-  **worker salary = 20% of total revenue**, **Others = 10% of revenue**
+  **worker salary = 15% of total revenue**, **Others = 10% of revenue**
   (packaging, labels, transport top-ups), profit = remainder. Rates are
   `WORKER_SALARY_RATE` and `OTHERS_RATE` in app.py. Salary and Others are
   both based on total revenue (product sales + delivery fees).
@@ -166,3 +166,4 @@
 - Keep `orders.db` out of git (already in `.gitignore`) — it is local test data.
 - To simulate a test order with curl:
   `curl -s -X POST http://127.0.0.1:5000/submit -d "name=Test" -d "phone=0123456789" -d "method=pickup" -d "qty_Chocolate Chip Cookies=2"`
+
