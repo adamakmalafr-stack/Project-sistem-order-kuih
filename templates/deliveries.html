@@ -3,7 +3,7 @@
 {% block nav_deliveries %}active{% endblock %}
 {% block content %}
   <div class="stats">
-    <div class="stat"><div class="num">{{ deliveries|length }}</div><div class="lbl">Total Deliveries</div></div>
+    <div class="stat"><div class="num">{{ deliveries|length }}</div><div class="lbl">Delivery Orders (in progress)</div></div>
     <div class="stat"><div class="num">{{ zones['semenanjung'] }}</div><div class="lbl">Semenanjung (RM5)</div></div>
     <div class="stat"><div class="num">{{ zones['borneo'] }}</div><div class="lbl">Borneo (RM10)</div></div>
   </div>
@@ -14,11 +14,13 @@
       <p>No delivery orders yet.</p>
     {% endif %}
     {% for o in deliveries %}
+      {% if o['status'] != 'delivered' %}
       <h3>Order #{{ o['id'] }} - {{ o['customer_name'] }}
         <span class="badge {{ o['status'] }}">{{ o['status']|upper }}</span></h3>
       <p><strong>{{ o['address'] }}, {{ o['postcode'] }}</strong> ({{ 'Semenanjung' if o['zone'] == 'semenanjung' else 'Borneo' }})<br>
          {{ o['phone'] }} - RM {{ "%.2f"|format(o['total']) }}</p>
-      <form method="post" action="{{ url_for('update_status', order_id=o['id']) }}" class="inline">
+      <form method="post" action="{{ url_for('update_status', order_id=o['id']) }}" class="inline"
+            onsubmit="return confirmDelivered(this, {{ o['id'] }});">
         <input type="hidden" name="back" value="{{ url_for('deliveries_page') }}">
         <label>Status:</label>
         <select name="status" onchange="this.form.submit()">
@@ -26,6 +28,7 @@
           <option value="{{ s }}" {% if s == o['status'] %}selected{% endif %}>{{ s }}</option>
           {% endfor %}
         </select>
+        <input type="hidden" name="confirm" value="">
       </form>
       <table>
         <tr><th>Cookie</th><th>Quantity</th></tr>
@@ -34,6 +37,48 @@
         {% endfor %}
       </table>
       <hr>
+      {% endif %}
     {% endfor %}
   </div>
+
+  <div class="card">
+    <h2>Delivered Orders</h2>
+    {% set delivered = deliveries | selectattr('status', 'equalto', 'delivered') | list %}
+    {% if not delivered %}
+      <p>No delivered orders yet. Mark an order as "delivered" (with confirmation)
+      and it will appear here.</p>
+    {% endif %}
+    {% for o in delivered %}
+      <h3>Order #{{ o['id'] }} - {{ o['customer_name'] }}
+        <span class="badge delivered">DELIVERED</span></h3>
+      <p><strong>{{ o['address'] }}, {{ o['postcode'] }}</strong> ({{ 'Semenanjung' if o['zone'] == 'semenanjung' else 'Borneo' }})<br>
+         {{ o['phone'] }} - RM {{ "%.2f"|format(o['total']) }}</p>
+      <table>
+        <tr><th>Cookie</th><th>Quantity</th></tr>
+        {% for i in items_by_order.get(o['id'], []) %}
+        <tr><td>{{ i['product'] }}</td><td>{{ i['quantity'] }}</td></tr>
+        {% endfor %}
+      </table>
+      <form method="post" action="{{ url_for('save_notes', order_id=o['id']) }}">
+        <label>Notes:</label>
+        <textarea name="notes" rows="3" placeholder="e.g. left with guard, customer paid cash on delivery...">{{ o['notes'] or '' }}</textarea>
+        <button type="submit" class="btn small">Save Notes</button>
+      </form>
+      <hr>
+    {% endfor %}
+  </div>
+
+  <script>
+    function confirmDelivered(form, orderId) {
+      const status = form.querySelector('select[name="status"]').value;
+      if (status !== 'delivered') return true;
+      const ok = window.confirm(
+        'Confirm order #' + orderId + ' as DELIVERED? It will move to the Delivered Orders section.'
+      );
+      if (ok) {
+        form.querySelector('input[name="confirm"]').value = 'delivered';
+      }
+      return ok;
+    }
+  </script>
 {% endblock %}

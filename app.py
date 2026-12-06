@@ -56,7 +56,7 @@ PICKUP_ADDRESS = "No. 12, Jalan Mawar 3, Taman Raya Indah, 43000 Kajang, Selango
 
 PAYMENT_METHODS = {"card": "Kad Debit / Debit Card", "duitnow": "DuitNow QR"}
 
-ORDER_STATUSES = ["baru", "paid", "baking", "ready"]
+ORDER_STATUSES = ["paid", "baking", "ready", "delivered"]
 
 # Share of the selling price paid to helpers (constant per business decision).
 WORKER_SALARY_RATE = 0.15
@@ -92,7 +92,8 @@ def get_db():
                 postcode TEXT,
                 payment_method TEXT,           -- 'card' / 'duitnow'
                 payment_status TEXT DEFAULT 'pending',
-                status TEXT DEFAULT 'baru',    -- baru/paid/baking/ready
+                status TEXT DEFAULT 'paid',    -- paid/baking/ready/delivered
+                notes TEXT,                    -- seller's delivery notes
                 total REAL NOT NULL,
                 created_at TEXT DEFAULT CURRENT_TIMESTAMP
             )
@@ -386,13 +387,17 @@ def orders_page():
 @app.route("/dashboard/deliveries")
 def deliveries_page():
     db = get_db()
+    # Active deliveries: delivery-method orders not yet delivered, PLUS any
+    # order already marked delivered (they live here after confirmation).
     deliveries = db.execute(
-        "SELECT * FROM orders WHERE method = 'delivery'"
+        "SELECT * FROM orders WHERE (method = 'delivery' AND status != 'delivered')"
+        " OR status = 'delivered'"
         " ORDER BY created_at DESC, id DESC"
     ).fetchall()
     all_items = db.execute(
         "SELECT oi.* FROM order_items oi JOIN orders o ON o.id = oi.order_id"
-        " WHERE o.method = 'delivery'"
+        " WHERE (o.method = 'delivery' AND o.status != 'delivered')"
+        " OR o.status = 'delivered'"
     ).fetchall()
     items_by_order = {}
     for it in all_items:
@@ -401,19 +406,38 @@ def deliveries_page():
     for d in deliveries:
         if d["zone"] in zones:
             zones[d["zone"]] += 1
+    deliveries = [dict(d) for d in deliveries]  # dicts so Jinja selectattr works
     return render_template("deliveries.html", deliveries=deliveries,
-                           items_by_order=items_by_order, zones=zones)
+                           items_by_order=items_by_order, zones=zones,
+                           statuses=ORDER_STATUSES)
 
 
 @app.route("/dashboard/status/<int:order_id>", methods=["POST"])
 def update_status(order_id):
+    """Update an order's status.
+
+    'delivered' requires a second confirmation: the form must carry
+    confirm=delivered (the UI posts once to ask, once to confirm).
+    """
     status = request.form.get("status", "")
+    if status == "delivered" and request.form.get("confirm") != "delivered":
+        return redirect(request.form.get("back", url_for("dashboard")))
     if status in ORDER_STATUSES:
         db = get_db()
         db.execute("UPDATE orders SET status = ? WHERE id = ?",
                    (status, order_id))
         db.commit()
     return redirect(request.form.get("back", url_for("dashboard")))
+
+
+@app.route("/dashboard/notes/<int:order_id>", methods=["POST"])
+def save_notes(order_id):
+    """Save the seller's notes on a delivered order."""
+    notes = request.form.get("notes", "").strip()
+    db = get_db()
+    db.execute("UPDATE orders SET notes = ? WHERE id = ?", (notes, order_id))
+    db.commit()
+    return redirect(url_for("deliveries_page"))
 
 
 @app.route("/dashboard/recipes")

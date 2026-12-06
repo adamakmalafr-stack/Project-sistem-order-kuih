@@ -5,13 +5,15 @@
   <div class="card">
     <h2>All Orders</h2>
     {% for o in orders %}
+      {% if o['status'] != 'delivered' %}
       <h3>Order #{{ o['id'] }} - {{ o['customer_name'] }}
         <span class="badge {{ o['method'] }}">{{ 'DELIVERY' if o['method'] == 'delivery' else 'PICKUP' }}</span>
         <span class="badge {{ o['status'] }}">{{ o['status']|upper }}</span></h3>
       <p>{{ o['phone'] }} - RM {{ "%.2f"|format(o['total']) }} -
          {{ 'Card' if o['payment_method'] == 'card' else 'DuitNow QR' }}
       {% if o['method'] == 'delivery' %}<br>{{ o['address'] }}, {{ o['postcode'] }} ({{ 'Semenanjung' if o['zone'] == 'semenanjung' else 'Borneo' }}){% endif %}</p>
-      <form method="post" action="{{ url_for('update_status', order_id=o['id']) }}" class="inline">
+      <form method="post" action="{{ url_for('update_status', order_id=o['id']) }}" class="inline"
+            onsubmit="return confirmStatus(this, {{ o['id'] }});">
         <input type="hidden" name="back" value="{{ url_for('orders_page') }}">
         <label>Status:</label>
         <select name="status" onchange="this.form.submit()">
@@ -19,6 +21,7 @@
           <option value="{{ s }}" {% if s == o['status'] %}selected{% endif %}>{{ s }}</option>
           {% endfor %}
         </select>
+        <input type="hidden" name="confirm" value="">
       </form>
       <table>
         <tr><th>Cookie</th><th>Quantity</th></tr>
@@ -27,6 +30,23 @@
         {% endfor %}
       </table>
       <hr>
+      {% endif %}
     {% endfor %}
+    <p class="hint">Delivered orders move to the <a href="{{ url_for('deliveries_page') }}">Deliveries</a> page.</p>
   </div>
+
+  <script>
+    function confirmStatus(form, orderId) {
+      const status = form.querySelector('select[name="status"]').value;
+      if (status !== 'delivered') return true;
+      // Second confirmation before marking as delivered.
+      const ok = window.confirm(
+        'Confirm order #' + orderId + ' as DELIVERED? It will move to the Deliveries page.'
+      );
+      if (ok) {
+        form.querySelector('input[name="confirm"]').value = 'delivered';
+      }
+      return ok;
+    }
+  </script>
 {% endblock %}
