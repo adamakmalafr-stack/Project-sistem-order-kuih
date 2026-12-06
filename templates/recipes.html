@@ -1,6 +1,10 @@
 {% extends "seller_base.html" %}
 {% block title %}Recipes{% endblock %}
 {% block nav_recipes %}active{% endblock %}
+{% block head_style %}
+  .cookie-img-thumb { width: 72px; height: 72px; border: 2px dashed #5A73B1; border-radius: 10px; background: #F2F2F2; display: flex; align-items: center; justify-content: center; font-size: 30px; overflow: hidden; flex-shrink: 0; }
+  .cookie-img-thumb img { width: 100%; height: 100%; object-fit: cover; }
+{% endblock %}
 {% block content %}
   <div class="card">
     <h2>Recipe Per Jar</h2>
@@ -19,6 +23,31 @@
         </tr>
         {% endfor %}
       </table>
+    {% endfor %}
+
+    <h3 style="margin-top:24px;">Cookie Photos</h3>
+    <p>Upload a photo for each cookie - it appears on the buyer's order form.
+    The placeholder frame shows until an image is uploaded. Re-uploading
+    replaces the current photo.</p>
+    {% for name in products %}
+      <div style="display:flex; gap:14px; align-items:center; padding:10px 0; border-bottom:1px solid #e3e7ec; flex-wrap:wrap;">
+        <div class="cookie-img-thumb">
+          {% if product_images.get(name) %}
+            <img src="{{ url_for('static', filename='cookies/' ~ product_images[name]) }}" alt="{{ name }}">
+          {% else %}
+            <span>🍪</span>
+          {% endif %}
+        </div>
+        <div style="flex:1; min-width:220px;">
+          <strong>{{ name }}</strong><br>
+          <span class="hint">{{ 'Photo uploaded' if product_images.get(name) else 'No photo yet' }}</span>
+          <form method="post" action="{{ url_for('upload_cookie_image') }}" enctype="multipart/form-data" style="margin-top:6px;">
+            <input type="hidden" name="product" value="{{ name }}">
+            <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp,.gif" required>
+            <button type="submit" class="btn small" style="margin-top:6px;">Upload</button>
+          </form>
+        </div>
+      </div>
     {% endfor %}
 
     <h3 style="margin-top:24px;">Add Ingredient</h3>

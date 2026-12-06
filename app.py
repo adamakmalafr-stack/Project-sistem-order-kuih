@@ -9,6 +9,7 @@ week's orders into next week's bake/post schedule with tickable tasks.
 import calendar as calmod
 import re
 import secrets
+import shutil
 import sqlite3
 from datetime import date, timedelta
 from pathlib import Path
@@ -63,6 +64,45 @@ PICKUP_ADDRESS = "No. 12, Jalan Mawar 3, Taman Raya Indah, 43000 Kajang, Selango
 PAYMENT_METHODS = {"card": "Kad Debit / Debit Card", "duitnow": "DuitNow QR"}
 
 ORDER_STATUSES = ["paid", "baking", "ready", "delivered"]
+
+# Cookie photos: seller drops image files into static/cookies/ named after the
+# product (slugified), or uploads via the Recipes page. Placeholder shows
+# when no image exists.
+COOKIE_IMG_DIR = Path(__file__).parent / "static" / "cookies"
+
+
+def slugify(name):
+    return re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
+
+
+def cookie_image_filename(product_name):
+    """Return the image filename for a product, or None if none uploaded."""
+    for ext in (".jpg", ".jpeg", ".png", ".webp", ".gif"):
+        candidate = f"{slugify(product_name)}{ext}"
+        if (COOKIE_IMG_DIR / candidate).exists():
+            return candidate
+    return None
+
+
+@app.template_filter("slugify")
+def slugify_filter(value):
+    return slugify(value)
+
+
+@app.route("/dashboard/recipes/upload", methods=["POST"])
+def upload_cookie_image():
+    """Upload a cookie photo: file input named 'image', product in 'product'."""
+    product = request.form.get("product", "")
+    file = request.files.get("image")
+    if product in PRODUCTS and file and file.filename:
+        COOKIE_IMG_DIR.mkdir(parents=True, exist_ok=True)
+        ext = Path(file.filename).suffix.lower()
+        if ext in (".jpg", ".jpeg", ".png", ".webp", ".gif"):
+            # Remove any previous image for this product (any extension).
+            for old in COOKIE_IMG_DIR.glob(slugify(product) + ".*"):
+                old.unlink()
+            file.save(COOKIE_IMG_DIR / (slugify(product) + ext))
+    return redirect(url_for("recipes_page"))
 
 # Share of the selling price paid to helpers (constant per business decision).
 WORKER_SALARY_RATE = 0.15
@@ -229,7 +269,8 @@ def validate_details(form):
 @app.route("/")
 def order_form():
     products = [
-        {"name": n, "price": p, "desc": d, "allergens": a}
+        {"name": n, "price": p, "desc": d, "allergens": a,
+         "image": cookie_image_filename(n)}
         for n, (p, d, a) in PRODUCTS.items()
     ]
     return render_template("order_form.html", products=products,
@@ -244,7 +285,8 @@ def order_details():
     errors += more_errors
     if errors:
         products = [
-            {"name": n, "price": p, "desc": d, "allergens": a}
+            {"name": n, "price": p, "desc": d, "allergens": a,
+             "image": cookie_image_filename(n)}
             for n, (p, d, a) in PRODUCTS.items()
         ]
         return render_template("order_form.html", products=products,
@@ -459,9 +501,11 @@ def recipes_page():
         p: sum(i["per_jar"] * i["unit_cost"] for i in items)
         for p, items in by_product.items()
     }
+    product_images = {n: cookie_image_filename(n) for n in PRODUCTS}
     return render_template("recipes.html", by_product=by_product,
                            cost_by_product=cost_by_product,
-                           products=PRODUCTS)
+                           products=PRODUCTS,
+                           product_images=product_images)
 
 
 @app.route("/dashboard/recipes/add", methods=["POST"])
