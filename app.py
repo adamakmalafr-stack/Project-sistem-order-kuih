@@ -498,8 +498,18 @@ def calculator_page():
                            products=PRODUCTS, result=result)
 
 
+# Orders placed before the calendar model starts (Jan 2027) are all counted
+# into the model's first collection week (the first week of January).
+CALENDAR_MODEL_START = date(2027, 1, 1)
+
+
 def week_order_counts():
-    """Count orders per ISO week (Mon-Sun) based on order creation date."""
+    """Count orders per ISO week (Mon-Sun) based on order creation date.
+
+    Orders placed before the calendar model window (before Jan 2027) are
+    tallied into the first week of the model so the calendar has a realistic
+    first bake week.
+    """
     db = get_db()
     rows = db.execute(
         "SELECT created_at, id FROM orders"
@@ -511,6 +521,10 @@ def week_order_counts():
             d = date.fromisoformat(r["created_at"][:10])
         except ValueError:
             continue
+        if d < CALENDAR_MODEL_START:
+            # Pre-model orders (e.g. December 2026 test/live orders) count
+            # toward the model's first collection week: Mon 4 Jan 2027.
+            d = date(2027, 1, 4)
         monday = d - timedelta(days=d.weekday())
         counts[monday] = counts.get(monday, 0) + 1
     return counts
