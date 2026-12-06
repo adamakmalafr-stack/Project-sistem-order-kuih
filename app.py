@@ -548,8 +548,8 @@ def delete_recipe_item(item_id):
 def update_recipe_item(item_id):
     """Edit one ingredient row: name, per-jar quantity, and unit cost."""
     ingredient = request.form.get("ingredient", "").strip()
-    per_jar = request.form.get("per_jar", "").strip()
-    unit_cost = request.form.get("unit_cost", "").strip()
+    per_jar = request.form.get("per_jar", "").strip().replace(",", ".")
+    unit_cost = request.form.get("unit_cost", "").strip().replace(",", ".")
     if ingredient:
         try:
             db = get_db()

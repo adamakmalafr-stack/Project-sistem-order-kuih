@@ -35,8 +35,8 @@
         <tr>
           <form method="post" action="{{ url_for('update_recipe_item', item_id=i['id']) }}" id="ing-form-{{ i['id'] }}">
             <td><input type="text" name="ingredient" value="{{ i['ingredient'] }}" required></td>
-            <td><input type="number" name="per_jar" value="{{ i['per_jar'] }}" step="any" min="0" required></td>
-            <td><input type="number" name="unit_cost" value="{{ i['unit_cost'] }}" step="any" min="0" required></td>
+            <td><input type="text" inputmode="decimal" name="per_jar" value="{{ i['per_jar'] }}" required></td>
+            <td><input type="text" inputmode="decimal" name="unit_cost" value="{{ i['unit_cost'] }}" required></td>
             <td>
               <div class="row-actions">
                 <button type="submit" class="btn small">Save</button>
