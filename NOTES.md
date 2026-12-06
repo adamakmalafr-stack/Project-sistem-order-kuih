@@ -36,10 +36,13 @@
   from a dropdown on the dashboard.
 - **v3 decisions:** seller dashboard has departments (nav: Home, Revenue,
   Orders, Deliveries, Recipes, Calculator) via shared `seller_base.html`.
-  - **Revenue split:** ingredient procurement (real cost from recipes ×
-    ordered quantities) + worker salary (constant
-    `WORKER_SALARY_RATE = 15%` of product sales) + profit (remainder).
-    Delivery fees count in revenue but not in the salary base.
+- **Revenue split (updated 2026-12-06, owner request):** four categories —
+  ingredient procurement (real cost from recipes × ordered quantities),
+  **worker salary = 25% of total revenue** (was 15% of product sales),
+  **Others = 10% of revenue** (packaging, labels, transport top-ups — new
+  category), profit = remainder. Rates are `WORKER_SALARY_RATE` and
+  `OTHERS_RATE` in app.py. Salary and Others are both based on total revenue
+  (product sales + delivery fees).
   - **Recipes:** per-cookie ingredient lists stored in `recipe_items` table
     (ingredient, per_jar quantity, unit_cost RM). Seeded with example recipes;
     seller can add/delete rows on the Recipes page. Shows cost per jar.
