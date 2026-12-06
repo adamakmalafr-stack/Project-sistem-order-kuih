@@ -39,6 +39,24 @@ Then open `http://127.0.0.1:5000` (customer form) or
 `http://127.0.0.1:5000/dashboard` (seller view). The server only runs while
 `python app.py` is active.
 
+## Baking Calendar
+
+The seller's calendar auto-plans one baking cycle per week (Monday start):
+
+- **Monday** — ingredient purchasing (for the previous week's orders)
+- **Tuesday** — knead the cycle's doughs
+- **Wednesday–Saturday** — baking days, one cookie type per day, named after
+  the actual cookies ordered (in menu order, with quantities)
+- **Sunday** — extra/flex day: if more than 4 cookie types were ordered, it
+  bakes the overflow (up to 2 types); otherwise it is a **rest day**. Rest is
+  "earned" when the week's order count is within `BUSY_WEEK_ORDER_LIMIT`
+  (constant in `app.py`, default 20).
+- **Posting** happens on the first day after the last baking day.
+
+Tasks appear only for weeks that have orders to bake. In the current demo
+setup, the schedule is pinned to the week of **Mon 11 – Sun 17 January 2027**
+(`BAKE_WINDOW_MONDAY` in `app.py`).
+
 ## Editing the Menu
 
 Cookie types and prices (RM per container) are in the `PRODUCTS` dict at the top
