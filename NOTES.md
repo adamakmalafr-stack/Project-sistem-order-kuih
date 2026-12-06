@@ -105,9 +105,10 @@
   (`CALENDAR_MODEL_START`) are counted into the model's first cycle, so the
   first bake cycle (Fri 8 Jan - Thu 14 Jan 2027) reflects early/real orders
   like Adam's Dec 2026 order.
-- **Data note:** the orders DB was wiped during testing (only curl test data
-  existed) before Adam's real order (#29, Dec 6). The calendar and dashboards
-  now contain only live orders placed via the site.
+- **Data note:** the orders DB was reset to zero at the owner's request on
+  2026-12-06 (after demo recording/pricing changes). Orders, order items and
+  calendar tasks were cleared; recipes (40 rows of real data) and photos are
+  untouched. New orders from teammates will populate everything fresh.
 - **Language policy final (owner request, 2026-12-06):** the ENTIRE app is
   English-only now — seller pages and buyer pages alike. Cookie names keep
   their traditional names (Almond London, Tart Nenas, Semperit, Kuih Sugee)
