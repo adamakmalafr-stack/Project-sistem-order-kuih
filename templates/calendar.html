@@ -50,7 +50,7 @@
           <form method="post" action="{{ url_for('tick_task', task_id=t['id']) }}" class="task-form">
             <button type="submit" class="task {% if t['done'] %}done{% endif %}"
                     title="{{ t['description'] }}">
-              {{ '[x]' if t['done'] else '[ ]' }} {{ t['description'][:52] }}{% if t['description']|length > 52 %}...{% endif %}
+              {{ t['description'][:52] }}{% if t['description']|length > 52 %}...{% endif %}
             </button>
           </form>
           {% else %}
