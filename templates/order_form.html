@@ -5,41 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pesan Kuih Raya / Order Raya Cookies</title>
   <style>
-    body { font-family: 'Segoe UI', Arial, sans-serif; background: #fff7ec; color: #3d2b1f; max-width: 760px; margin: 0 auto; padding: 20px; }
-    h1 { color: #b3560e; }
-    .card { background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-    .cookie-row { display: flex; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0e6d8; }
-    .cookie-img { width: 90px; height: 90px; border: 2px dashed #d9b99b; border-radius: 10px; background: #fdf3e3; display: flex; align-items: center; justify-content: center; font-size: 40px; flex-shrink: 0; }
+    /* Theme: #84888C grey, #BABCBF silver, #F2F2F2 off-white,
+       #164DF2 royal blue, #486CD9 periwinkle, #5A73B1 steel blue,
+       #3DF2E0 aqua, #F8FCFF ice white */
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #F2F2F2; color: #2b2f33; max-width: 760px; margin: 0 auto; padding: 20px; }
+    h1 { color: #164DF2; }
+    h2 { color: #164DF2; }
+    .card { background: #F8FCFF; border-radius: 10px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(90,115,177,0.18); }
+    .cookie-row { display: flex; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #e3e7ec; }
+    .cookie-img { width: 90px; height: 90px; border: 2px dashed #5A73B1; border-radius: 10px; background: #F2F2F2; display: flex; align-items: center; justify-content: center; font-size: 40px; flex-shrink: 0; }
     .cookie-info { flex: 1; }
     .cookie-name { font-weight: 700; font-size: 16px; }
-    .cookie-price { color: #b3560e; font-weight: 600; margin-top: 2px; }
-    .toggle-btn { background: none; border: 1px solid #d9b99b; border-radius: 6px; color: #8a5a2b; font-size: 13px; padding: 3px 10px; cursor: pointer; margin-top: 6px; }
-    .cookie-desc { display: none; background: #fdf3e3; border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 14px; }
+    .cookie-price { color: #164DF2; font-weight: 600; margin-top: 2px; }
+    .toggle-btn { background: none; border: 1px solid #5A73B1; border-radius: 6px; color: #486CD9; font-size: 13px; padding: 3px 10px; cursor: pointer; margin-top: 6px; }
+    .cookie-desc { display: none; background: #F2F2F2; border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 14px; }
     .cookie-desc.open { display: block; }
     .allergen { color: #c0392b; font-weight: 600; margin-top: 6px; }
     .qty-box { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .qty-btn { width: 34px; height: 34px; border: none; border-radius: 8px; background: #b3560e; color: #fff; font-size: 18px; font-weight: bold; cursor: pointer; }
-    .qty-btn:hover { background: #94450a; }
-    .qty-num { min-width: 28px; text-align: center; font-weight: 700; font-size: 17px; }
-    input[type="text"], textarea { width: 100%; padding: 8px; box-sizing: border-box; margin-top: 4px; }
+    .qty-btn { width: 34px; height: 34px; border: none; border-radius: 8px; background: #164DF2; color: #F8FCFF; font-size: 18px; font-weight: bold; cursor: pointer; }
+    .qty-btn:hover { background: #486CD9; }
+    .qty-num { min-width: 28px; text-align: center; font-weight: 700; font-size: 17px; color: #164DF2; }
+    input[type="text"], textarea { width: 100%; padding: 8px; box-sizing: border-box; margin-top: 4px; border: 1px solid #BABCBF; border-radius: 6px; }
     label { display: block; margin-top: 12px; font-weight: 600; }
-    .big-btn { background: #b3560e; color: #fff; border: none; padding: 14px 28px; border-radius: 8px; font-size: 17px; cursor: pointer; margin-top: 16px; width: 100%; }
-    .big-btn:hover { background: #94450a; }
-    .big-btn.secondary { background: #fff; color: #b3560e; border: 2px solid #b3560e; }
+    .big-btn { background: #164DF2; color: #F8FCFF; border: none; padding: 14px 28px; border-radius: 8px; font-size: 17px; cursor: pointer; margin-top: 16px; width: 100%; }
+    .big-btn:hover { background: #486CD9; }
+    .big-btn.secondary { background: #F8FCFF; color: #164DF2; border: 2px solid #164DF2; }
     .error { background: #ffe0e0; border: 1px solid #e88; padding: 10px; border-radius: 8px; color: #a00; }
-    .hint { color: #7a6a5c; font-size: 14px; }
+    .hint { color: #84888C; font-size: 14px; }
     .radio-row label { display: block; font-weight: normal; margin: 4px 0; }
     .summary-line { display: flex; justify-content: space-between; padding: 6px 0; }
-    .total-line { font-size: 19px; font-weight: bold; color: #b3560e; border-top: 2px solid #f0e6d8; padding-top: 10px; margin-top: 6px; }
-    .pickup-box { background: #fdf3e3; border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-top: 8px; }
+    .total-line { font-size: 19px; font-weight: bold; color: #164DF2; border-top: 2px solid #e3e7ec; padding-top: 10px; margin-top: 6px; }
+    .pickup-box { background: #F2F2F2; border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-top: 8px; }
     .zone-row { display: none; }
     .zone-row.show { display: block; }
-    a { color: #b3560e; }
+    a { color: #164DF2; }
     @media (max-width: 560px) { .cookie-row { flex-wrap: wrap; } }
   </style>
 </head>
 <body>
-  <h1>🍪 Pesan Kuih Raya</h1>
+  <h1>Pesan Kuih Raya</h1>
   <p>Buat pesanan kuih raya di sini. Harga adalah setiap bekas (RM). / Place your Raya cookie order here. Prices are per container (RM).</p>
 
   {% if errors %}
@@ -91,7 +95,7 @@
       </div>
 
       <div class="pickup-box" id="pickup-info">
-        📍 <strong>Ambil di sini / Pick up here:</strong><br>{{ pickup_address }}
+        <strong>Ambil di sini / Pick up here:</strong><br>{{ pickup_address }}
       </div>
 
       <div class="zone-row" id="zone-row">

@@ -4,37 +4,37 @@
   <meta charset="UTF-8">
   <title>Bayaran / Payment</title>
   <style>
-    body { font-family: 'Segoe UI', Arial, sans-serif; background: #fff7ec; color: #3d2b1f; max-width: 640px; margin: 0 auto; padding: 20px; }
-    .card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-    h1 { color: #b3560e; }
-    .pay-option { border: 2px solid #f0e6d8; border-radius: 10px; padding: 16px; margin-top: 12px; cursor: pointer; }
-    .pay-option:has(input:checked) { border-color: #b3560e; background: #fdf3e3; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #F2F2F2; color: #2b2f33; max-width: 640px; margin: 0 auto; padding: 20px; }
+    .card { background: #F8FCFF; border-radius: 10px; padding: 20px; box-shadow: 0 2px 6px rgba(90,115,177,0.18); }
+    h1 { color: #164DF2; }
+    .pay-option { border: 2px solid #e3e7ec; border-radius: 10px; padding: 16px; margin-top: 12px; cursor: pointer; }
+    .pay-option:has(input:checked) { border-color: #164DF2; background: #F2F2F2; }
     .pay-option label { display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 16px; margin: 0; cursor: pointer; }
     .pay-body { display: none; margin-top: 14px; }
     .pay-option:has(input:checked) .pay-body { display: block; }
-    input[type="text"] { width: 100%; padding: 8px; box-sizing: border-box; margin-top: 4px; }
-    .qr-frame { width: 220px; height: 220px; margin: 10px auto; border: 2px dashed #b3560e; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fdf3e3; text-align: center; }
+    input[type="text"] { width: 100%; padding: 8px; box-sizing: border-box; margin-top: 4px; border: 1px solid #BABCBF; border-radius: 6px; }
+    .qr-frame { width: 220px; height: 220px; margin: 10px auto; border: 2px dashed #164DF2; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #F2F2F2; text-align: center; color: #486CD9; }
     .qr-frame .qr-art { font-size: 56px; line-height: 1.1; letter-spacing: 4px; }
-    .total-line { font-size: 19px; font-weight: bold; color: #b3560e; }
-    .big-btn { background: #b3560e; color: #fff; border: none; padding: 14px 28px; border-radius: 8px; font-size: 17px; cursor: pointer; margin-top: 16px; width: 100%; }
-    .big-btn:hover { background: #94450a; }
-    .hint { color: #7a6a5c; font-size: 13px; }
-    .demo-note { background: #fff3cd; border: 1px solid #e6c860; border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-bottom: 14px; }
+    .total-line { font-size: 19px; font-weight: bold; color: #164DF2; }
+    .big-btn { background: #164DF2; color: #F8FCFF; border: none; padding: 14px 28px; border-radius: 8px; font-size: 17px; cursor: pointer; margin-top: 16px; width: 100%; }
+    .big-btn:hover { background: #486CD9; }
+    .hint { color: #84888C; font-size: 13px; }
+    .demo-note { background: #F2F2F2; border: 1px solid #BABCBF; border-left: 4px solid #3DF2E0; border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-bottom: 14px; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>💳 Bayaran / Payment</h1>
+    <h1>Bayaran / Payment</h1>
 
-    <div class="demo-note">⚠ Mod demo / Demo mode — tiada wang sebenar diterima. / No real money is processed.</div>
+    <div class="demo-note">Mod demo - tiada wang sebenar diterima. / Demo mode - no real money is processed.</div>
 
     <p>Jumlah untuk dibayar / Amount to pay: <span class="total-line">RM {{ "%.2f"|format(draft['total']) }}</span></p>
 
     <form method="post" action="{{ url_for('pay') }}">
       <div class="pay-option">
         <label>
-          <input type="radio" name="payment_method" value="card" checked onchange="">
-          💳 Kad Debit / Debit Card
+          <input type="radio" name="payment_method" value="card" checked>
+          Kad Debit / Debit Card
         </label>
         <div class="pay-body">
           <label style="margin-top:8px; font-weight:600;">Nombor Kad / Card Number</label>
@@ -43,14 +43,14 @@
           <input type="text" placeholder="MM/YY">
           <label style="margin-top:8px; font-weight:600;">CVV</label>
           <input type="text" placeholder="123">
-          <p class="hint">Contoh sahaja — maklumat kad tidak disimpan. / Demo only — card details are not stored.</p>
+          <p class="hint">Contoh sahaja - maklumat kad tidak disimpan. / Demo only - card details are not stored.</p>
         </div>
       </div>
 
       <div class="pay-option">
         <label>
           <input type="radio" name="payment_method" value="duitnow">
-          📱 DuitNow QR
+          DuitNow QR
         </label>
         <div class="pay-body">
           <div class="qr-frame">

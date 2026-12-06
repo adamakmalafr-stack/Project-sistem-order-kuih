@@ -4,20 +4,21 @@
   <meta charset="UTF-8">
   <title>Pesanan Diterima / Order Received</title>
   <style>
-    body { font-family: 'Segoe UI', Arial, sans-serif; background: #fff7ec; color: #3d2b1f; max-width: 640px; margin: 0 auto; padding: 20px; }
-    .card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-    h1 { color: #2e7d32; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #F2F2F2; color: #2b2f33; max-width: 640px; margin: 0 auto; padding: 20px; }
+    .card { background: #F8FCFF; border-radius: 10px; padding: 20px; box-shadow: 0 2px 6px rgba(90,115,177,0.18); }
+    h1 { color: #164DF2; }
     table { width: 100%; border-collapse: collapse; }
-    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
-    .total { font-size: 20px; font-weight: bold; color: #b3560e; }
-    .badge { background: #2e7d32; color: #fff; padding: 3px 10px; border-radius: 6px; font-size: 13px; }
-    a { color: #b3560e; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e3e7ec; }
+    th { color: #164DF2; }
+    .total { font-size: 20px; font-weight: bold; color: #164DF2; }
+    .badge { background: #164DF2; color: #F8FCFF; padding: 3px 10px; border-radius: 6px; font-size: 13px; }
+    a { color: #164DF2; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>✅ Terima kasih! / Thank you!</h1>
-    <p>Pesanan #{{ order['id'] }} telah diterima dan dibayar. / Order #{{ order['id'] }} has been received and paid. <span class="badge">PAID ✓</span></p>
+    <h1>Terima kasih! / Thank you!</h1>
+    <p>Pesanan #{{ order['id'] }} telah diterima dan dibayar. / Order #{{ order['id'] }} has been received and paid. <span class="badge">PAID</span></p>
 
     <h3>Butiran / Details</h3>
     <p><strong>Nama / Name:</strong> {{ order['customer_name'] }}<br>
@@ -45,7 +46,7 @@
 
     <p class="total">Jumlah Keseluruhan / Total: RM {{ "%.2f"|format(order['total']) }}</p>
 
-    <a href="{{ url_for('order_form') }}">← Buat pesanan lain / Place another order</a>
+    <a href="{{ url_for('order_form') }}">Buat pesanan lain / Place another order</a>
   </div>
 </body>
 </html>

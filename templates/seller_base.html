@@ -1,36 +1,43 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <title>{% block title %}Seller Dashboard{% endblock %}</title>
   <style>
-    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; color: #222; max-width: 900px; margin: 0 auto; padding: 20px; }
-    h1 { color: #b3560e; }
-    .card { background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    /* Theme: #84888C grey, #BABCBF silver, #F2F2F2 off-white,
+       #164DF2 royal blue, #486CD9 periwinkle, #5A73B1 steel blue,
+       #3DF2E0 aqua, #F8FCFF ice white */
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #F2F2F2; color: #2b2f33; max-width: 900px; margin: 0 auto; padding: 20px; }
+    h1 { color: #164DF2; }
+    h2, h3 { color: #164DF2; }
+    a { color: #164DF2; }
+    .card { background: #F8FCFF; border-radius: 10px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(90,115,177,0.18); }
     table { width: 100%; border-collapse: collapse; }
-    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
-    th { color: #b3560e; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e3e7ec; }
+    th { color: #164DF2; }
     .stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
-    .stat { background: #fff7ec; border-radius: 10px; padding: 16px 24px; flex: 1; text-align: center; display: block; color: inherit; text-decoration: none; cursor: pointer; transition: transform .1s; }
-    .stat:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.12); }
-    .stat .num { font-size: 28px; font-weight: bold; color: #b3560e; }
-    .stat .lbl { color: #7a6a5c; font-size: 13px; margin-top: 4px; }
-    .badge { background: #e88; color: #fff; padding: 2px 8px; border-radius: 6px; font-size: 12px; }
-    .badge.pickup { background: #4a4; }
-    .badge.paid { background: #2e7d32; }
-    .badge.baking { background: #b3560e; }
-    .badge.ready { background: #1565c0; }
-    .badge.baru { background: #888; }
+    .stat { background: #F8FCFF; border-radius: 10px; padding: 16px 24px; flex: 1; text-align: center; display: block; color: inherit; text-decoration: none; cursor: pointer; transition: transform .1s; border-bottom: 3px solid #486CD9; }
+    .stat:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(22,77,242,0.25); }
+    .stat .num { font-size: 28px; font-weight: bold; color: #164DF2; }
+    .stat .lbl { color: #84888C; font-size: 13px; margin-top: 4px; }
+    .badge { background: #84888C; color: #F8FCFF; padding: 2px 8px; border-radius: 6px; font-size: 12px; }
+    .badge.pickup { background: #486CD9; }
+    .badge.paid { background: #164DF2; }
+    .badge.baking { background: #5A73B1; }
+    .badge.ready { background: #3DF2E0; color: #164DF2; }
+    .badge.baru { background: #BABCBF; color: #2b2f33; }
+    .badge.delivery { background: #5A73B1; }
     form.inline { display: inline; }
-    select { padding: 4px; border-radius: 6px; }
-    input[type="text"], input[type="number"] { padding: 6px; border-radius: 6px; border: 1px solid #ccc; }
-    .btn { background: #b3560e; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; }
+    select { padding: 4px; border-radius: 6px; border: 1px solid #BABCBF; }
+    input[type="text"], input[type="number"] { padding: 6px; border-radius: 6px; border: 1px solid #BABCBF; }
+    .btn { background: #164DF2; color: #F8FCFF; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; }
+    .btn:hover { background: #486CD9; }
     .btn.small { padding: 4px 10px; font-size: 13px; }
-    .btn.danger { background: #c0392b; }
-    .hint { color: #7a6a5c; font-size: 13px; }
+    .btn.danger { background: #84888C; }
+    .hint { color: #84888C; font-size: 13px; }
     nav.dept { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    nav.dept a { background: #fff; border: 1px solid #e0d5c5; border-radius: 8px; padding: 8px 14px; color: #b3560e; text-decoration: none; font-weight: 600; }
-    nav.dept a.active { background: #b3560e; color: #fff; border-color: #b3560e; }
+    nav.dept a { background: #F8FCFF; border: 1px solid #BABCBF; border-radius: 8px; padding: 8px 14px; color: #164DF2; text-decoration: none; font-weight: 600; }
+    nav.dept a.active { background: #164DF2; color: #F8FCFF; border-color: #164DF2; }
     {% block head_style %}{% endblock %}
   </style>
 </head>
