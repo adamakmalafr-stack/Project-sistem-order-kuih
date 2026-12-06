@@ -95,6 +95,11 @@
   there are more than 4 cookie types, otherwise rest day). Posting happens on
   the first day after the last baking day. Orders collected the previous week
   feed this week's cycle; empty weeks stay empty.
+- **Fixed bake window (owner request, 2026-12-07):** since all test orders
+  date from 2026, tasks generate ONLY in the second week of January 2027
+  (`BAKE_WINDOW_MONDAY = 2027-01-11`, Mon 11 - Sun 17 Jan). Every other week
+  stays empty. To make the calendar live again later, remove the window
+  check in `cycle_bake_schedule`.
 - **Refinement (owner request):** tasks are generated ONLY for cycles that
   have orders — no orders, empty day cells ("no tasks"). All-English task
   text, no emojis. Tick-off unchanged.
