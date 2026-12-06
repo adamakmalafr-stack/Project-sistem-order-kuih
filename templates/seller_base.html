@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
   <meta charset="UTF-8">
-  <title>{% block title %}Dashboard Penjual{% endblock %} / Seller</title>
+  <title>{% block title %}Seller Dashboard{% endblock %}</title>
   <style>
     body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; color: #222; max-width: 900px; margin: 0 auto; padding: 20px; }
     h1 { color: #b3560e; }
@@ -35,15 +35,15 @@
   </style>
 </head>
 <body>
-  <h1>📊 Dashboard Penjual / Seller Dashboard</h1>
-    <nav class="dept">
-    <a href="{{ url_for('dashboard') }}" class="{% block nav_home %}{% endblock %}">🏠 Utama / Home</a>
-    <a href="{{ url_for('revenue_page') }}" class="{% block nav_revenue %}{% endblock %}">💰 Revenue</a>
-    <a href="{{ url_for('orders_page') }}" class="{% block nav_orders %}{% endblock %}">📋 Pesanan / Orders</a>
-    <a href="{{ url_for('deliveries_page') }}" class="{% block nav_deliveries %}{% endblock %}">🚚 Penghantaran / Deliveries</a>
-    <a href="{{ url_for('recipes_page') }}" class="{% block nav_recipes %}{% endblock %}">📖 Resipi / Recipes</a>
-    <a href="{{ url_for('calculator_page') }}" class="{% block nav_calc %}{% endblock %}">🧮 Kalkulator / Calculator</a>
-    <a href="{{ url_for('calendar_page') }}" class="{% block nav_calendar %}{% endblock %}">📅 Kalendar / Calendar</a>
+  <h1>Seller Dashboard</h1>
+  <nav class="dept">
+    <a href="{{ url_for('dashboard') }}" class="{% block nav_home %}{% endblock %}">Home</a>
+    <a href="{{ url_for('revenue_page') }}" class="{% block nav_revenue %}{% endblock %}">Revenue</a>
+    <a href="{{ url_for('orders_page') }}" class="{% block nav_orders %}{% endblock %}">Orders</a>
+    <a href="{{ url_for('deliveries_page') }}" class="{% block nav_deliveries %}{% endblock %}">Deliveries</a>
+    <a href="{{ url_for('recipes_page') }}" class="{% block nav_recipes %}{% endblock %}">Recipes</a>
+    <a href="{{ url_for('calculator_page') }}" class="{% block nav_calc %}{% endblock %}">Calculator</a>
+    <a href="{{ url_for('calendar_page') }}" class="{% block nav_calendar %}{% endblock %}">Calendar</a>
   </nav>
   {% block content %}{% endblock %}
 </body>

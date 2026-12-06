@@ -3,41 +3,40 @@
 {% block nav_revenue %}active{% endblock %}
 {% block content %}
   <div class="stats">
-    <div class="stat"><div class="num">RM {{ "%.2f"|format(split['revenue']) }}</div><div class="lbl">Jumlah Duit Masuk / Total Revenue</div></div>
-    <div class="stat"><div class="num">{{ split['order_count'] }}</div><div class="lbl">Bilangan Pesanan / Orders</div></div>
+    <div class="stat"><div class="num">RM {{ "%.2f"|format(split['revenue']) }}</div><div class="lbl">Total Revenue</div></div>
+    <div class="stat"><div class="num">{{ split['order_count'] }}</div><div class="lbl">Orders</div></div>
   </div>
 
   <div class="card">
-    <h2>💰 Pecahan Wang / Revenue Split</h2>
+    <h2>Revenue Split</h2>
     <table>
-      <tr><th>Kategori / Category</th><th>Jumlah / Amount</th><th>%</th><th>Penerangan / Explanation</th></tr>
+      <tr><th>Category</th><th>Amount</th><th>%</th><th>Explanation</th></tr>
       <tr>
-        <td>🛒 Belanja bahan / Ingredient procurement</td>
+        <td>Ingredient procurement</td>
         <td><strong>RM {{ "%.2f"|format(split['ingredient_cost']) }}</strong></td>
         <td>{{ "%.1f"|format((split['ingredient_cost'] / split['revenue'] * 100) if split['revenue'] else 0) }}%</td>
-        <td>Kos bahan sebenar dari resipi & pesanan / Real ingredient cost from recipes × orders</td>
+        <td>Real ingredient cost from recipes and ordered quantities</td>
       </tr>
       <tr>
-        <td>👷 Gaji pekerja / Worker salary</td>
+        <td>Worker salary</td>
         <td><strong>RM {{ "%.2f"|format(split['salary']) }}</strong></td>
         <td>{{ worker_rate }}%</td>
-        <td>Kadar tetap {{ worker_rate }}% daripada harga jualan / Constant {{ worker_rate }}% of product sales</td>
+        <td>Constant {{ worker_rate }}% of product sales</td>
       </tr>
       <tr>
-        <td>💎 Untung / Profit</td>
+        <td>Profit</td>
         <td><strong>RM {{ "%.2f"|format(split['profit']) }}</strong></td>
         <td>{{ "%.1f"|format((split['profit'] / split['revenue'] * 100) if split['revenue'] else 0) }}%</td>
-        <td>Baki selepas bahan & gaji / What's left after ingredients & salary</td>
+        <td>What's left after ingredients and salary</td>
       </tr>
     </table>
-    <p class="hint">Yuran penghantaran (RM {{ "%.2f"|format(split['fees']) }}) dikira dalam duit masuk tetapi bukan dalam asas gaji.
-    / Delivery fees (RM {{ "%.2f"|format(split['fees']) }}) count toward revenue but not the salary base.</p>
+    <p class="hint">Delivery fees (RM {{ "%.2f"|format(split['fees']) }}) count toward revenue but not the salary base.</p>
   </div>
 
   <div class="card">
     <h2>Detail</h2>
-    <p>Jualan produk / Product sales: RM {{ "%.2f"|format(split['sales']) }}<br>
-       Yuran penghantaran / Delivery fees collected: RM {{ "%.2f"|format(split['fees']) }}</p>
-    <p class="hint">Untuk ubah kadar gaji, edit <code>WORKER_SALARY_RATE</code> dalam app.py / Change the salary rate via <code>WORKER_SALARY_RATE</code> in app.py.</p>
+    <p>Product sales: RM {{ "%.2f"|format(split['sales']) }}<br>
+       Delivery fees collected: RM {{ "%.2f"|format(split['fees']) }}</p>
+    <p class="hint">To change the salary rate, edit <code>WORKER_SALARY_RATE</code> in app.py.</p>
   </div>
 {% endblock %}

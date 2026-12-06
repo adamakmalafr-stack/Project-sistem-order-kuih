@@ -1,30 +1,31 @@
 {% extends "seller_base.html" %}
+{% block title %}Seller Dashboard{% endblock %}
 {% block nav_home %}active{% endblock %}
 {% block content %}
   <a href="{{ url_for('revenue_page') }}" style="text-decoration:none;">
   <div class="stats">
-    <div class="stat"><div class="num">{{ orders|length }}</div><div class="lbl">Pesanan / Orders</div></div>
-    <div class="stat"><div class="num">RM {{ "%.2f"|format(grand_total) }}</div><div class="lbl">Duit Masuk / Revenue →</div></div>
-    <div class="stat"><div class="num">{{ delivery_count }}</div><div class="lbl">Penghantaran / Deliveries →</div></div>
+    <div class="stat"><div class="num">{{ orders|length }}</div><div class="lbl">Orders</div></div>
+    <div class="stat"><div class="num">RM {{ "%.2f"|format(grand_total) }}</div><div class="lbl">Revenue</div></div>
+    <div class="stat"><div class="num">{{ delivery_count }}</div><div class="lbl">Deliveries</div></div>
   </div>
   </a>
 
   <div class="card">
-    <h2>🛒 Ringkasan Bahan / Ingredient Tally</h2>
-    <p>Jumlah bekas setiap kuih dari semua pesanan / Total containers per cookie from all orders:</p>
+    <h2>Ingredient Tally</h2>
+    <p>Total containers per cookie from all orders:</p>
     <table>
-      <tr><th>Kuih / Cookie</th><th>Jumlah Bekas / Total Containers</th><th>Bil. Pesanan / Orders</th></tr>
+      <tr><th>Cookie</th><th>Total Containers</th><th>Orders Involved</th></tr>
       {% for i in items %}
       <tr><td>{{ i['product'] }}</td><td><strong>{{ i['total_qty'] }}</strong></td><td>{{ i['order_count'] }}</td></tr>
       {% endfor %}
     </table>
-    <p class="hint">Nak beli bahan? Guna <a href="{{ url_for('calculator_page') }}">🧮 Kalkulator</a> untuk kira gram & harga.</p>
+    <p class="hint">Need to buy ingredients? Use the <a href="{{ url_for('calculator_page') }}">Calculator</a> to compute grams and cost.</p>
   </div>
 
   <div class="card">
-    <h2>📋 Pesanan Terkini / Latest Orders</h2>
+    <h2>Latest Orders</h2>
     <table>
-      <tr><th>#</th><th>Pelanggan / Customer</th><th>Kaedah / Method</th><th>Status</th><th>Jumlah / Total</th></tr>
+      <tr><th>#</th><th>Customer</th><th>Method</th><th>Status</th><th>Total</th></tr>
       {% for o in orders[:5] %}
       <tr>
         <td>{{ o['id'] }}</td>
@@ -35,6 +36,6 @@
       </tr>
       {% endfor %}
     </table>
-    <p><a href="{{ url_for('orders_page') }}">Lihat semua pesanan / View all orders →</a></p>
+    <p><a href="{{ url_for('orders_page') }}">View all orders</a></p>
   </div>
 {% endblock %}

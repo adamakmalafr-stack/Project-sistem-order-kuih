@@ -1,16 +1,16 @@
 {% extends "seller_base.html" %}
-{% block title %}Pesanan / Orders{% endblock %}
+{% block title %}Orders{% endblock %}
 {% block nav_orders %}active{% endblock %}
 {% block content %}
   <div class="card">
-    <h2>📋 Semua Pesanan / All Orders</h2>
+    <h2>All Orders</h2>
     {% for o in orders %}
-      <h3>Pesanan / Order #{{ o['id'] }} — {{ o['customer_name'] }}
-        <span class="badge {{ o['method'] }}">{{ 'PENGHANTARAN / DELIVERY' if o['method'] == 'delivery' else 'AMBIL / PICKUP' }}</span>
+      <h3>Order #{{ o['id'] }} - {{ o['customer_name'] }}
+        <span class="badge {{ o['method'] }}">{{ 'DELIVERY' if o['method'] == 'delivery' else 'PICKUP' }}</span>
         <span class="badge {{ o['status'] }}">{{ o['status']|upper }}</span></h3>
-      <p>📞 {{ o['phone'] }} — RM {{ "%.2f"|format(o['total']) }} —
-         {{ 'Kad / Card' if o['payment_method'] == 'card' else 'DuitNow QR' }}
-      {% if o['method'] == 'delivery' %}<br>📍 {{ o['address'] }}, {{ o['postcode'] }} ({{ 'Semenanjung' if o['zone'] == 'semenanjung' else 'Borneo' }}){% endif %}</p>
+      <p>{{ o['phone'] }} - RM {{ "%.2f"|format(o['total']) }} -
+         {{ 'Card' if o['payment_method'] == 'card' else 'DuitNow QR' }}
+      {% if o['method'] == 'delivery' %}<br>{{ o['address'] }}, {{ o['postcode'] }} ({{ 'Semenanjung' if o['zone'] == 'semenanjung' else 'Borneo' }}){% endif %}</p>
       <form method="post" action="{{ url_for('update_status', order_id=o['id']) }}" class="inline">
         <input type="hidden" name="back" value="{{ url_for('orders_page') }}">
         <label>Status:</label>
@@ -21,7 +21,7 @@
         </select>
       </form>
       <table>
-        <tr><th>Kuih / Cookie</th><th>Kuantiti / Qty</th></tr>
+        <tr><th>Cookie</th><th>Quantity</th></tr>
         {% for i in items_by_order.get(o['id'], []) %}
         <tr><td>{{ i['product'] }}</td><td>{{ i['quantity'] }}</td></tr>
         {% endfor %}
