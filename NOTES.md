@@ -120,6 +120,11 @@
   states), #F8FCFF ice white (card backgrounds). Replaced the old cream/
   orange Raya theme. Palette comment is documented at the top of each
   template's style block.
+- **Dashboard background (owner request, 2026-12-06):** Raya-themed image
+  (ketupat + mosque motif) added as seller dashboard background via
+  `static/raya-bg.jpg`, rendered at 30% opacity with a fixed `body::before`
+  layer so cards stay readable. Applies to all seller pages (shared
+  seller_base.html); customer pages keep the plain grey background.
 
 ## Knowledge for New Sessions
 
