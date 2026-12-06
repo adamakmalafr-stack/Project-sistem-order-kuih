@@ -114,9 +114,12 @@
   their traditional names (Almond London, Tart Nenas, Semperit, Kuih Sugee)
   since those are product names, not interface language. Cookie descriptions
   and form validation errors were rewritten in English too.
-- **Recipes display:** table shows 3 columns only (Ingredient, Per Jar,
-  Cost per Jar) — unit cost is hidden from the table but still entered in
-  the Add Ingredient form (it drives the per-jar cost math).
+- **Recipes page structure (updated 2026-12-06, owner request):** the
+  Calculator now lives INSIDE the Recipes page as a tabbed section
+  (Recipe Per Jar / Ingredient Calculator / Cookie Photos tabs). The
+  Calculator nav item was removed; `/dashboard/calculator` still works
+  (renders the merged Recipes template, showing the calculator tab after
+  a calculation). `templates/calculator.html` was deleted.
 - **Color theme (owner request, 2026-12-06):** all pages use the owner's
   8-color palette: #84888C medium grey, #BABCBF silver, #F2F2F2 off-white,
   #164DF2 bright royal blue (primary/accents), #486CD9 periwinkle (hover),
