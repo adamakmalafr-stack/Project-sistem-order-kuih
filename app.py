@@ -502,6 +502,11 @@ def calculator_page():
 # into the model's first collection week (the first week of January).
 CALENDAR_MODEL_START = date(2027, 1, 1)
 
+# A full bake cycle spans two calendar weeks: it starts on Friday of the week
+# after order collection closes, and the bake/post days run into the next
+# week's Monday-Thursday. Friday is day 0 of a cycle.
+BAKE_DAYS = [6, 0, 1]  # Sunday, Monday, Tuesday (regular baking slots)
+
 
 def week_order_counts():
     """Count orders per ISO week (Mon-Sun) based on order creation date.
@@ -530,43 +535,126 @@ def week_order_counts():
     return counts
 
 
-def tasks_for_date(day, week_counts):
-    """Build the task list for one calendar day from the weekly rhythm.
+def week_cookies(db, collect_monday):
+    """Cookie types ordered during the collection week ending before bake week.
 
-    No tasks are generated for weeks where there are no orders to bake,
-    so the calendar stays empty until real orders exist.
+    Returns cookies in menu order (PRODUCTS order) as (name, total_qty).
+    All orders tallied so far count toward the current cycle (the system
+    bakes everything collected up to the cycle's purchase day).
+    """
+    rows = db.execute(
+        "SELECT product, SUM(quantity) AS qty FROM order_items"
+        " GROUP BY product"
+    ).fetchall()
+    by_name = {r["product"]: r["qty"] for r in rows}
+    return [(name, by_name[name]) for name in PRODUCTS if name in by_name]
+
+
+def cycle_bake_schedule(day, week_counts, db):
+    """Return the task list for one calendar day, or [] if the day is idle.
+
+    A cycle = Fri (purchase) + Sat (knead) + Sun (bake slot 1) in week A, then
+    Mon, Tue (+ Wed/Thu when needed) continue baking in week B, and posting /
+    rest close the cycle. Bake slots are assigned actual cookie types from
+    the week's orders: one type per slot; if there are more types than slots,
+    extra types share days (max 2 types per day).
     """
     weekday = day.weekday()  # Mon=0 ... Sun=6
 
-    # Orders collected during this Mon-Sun week (baked the FOLLOWING week).
-    collect_monday = day - timedelta(days=day.weekday())  # this week's Monday
-    bake_monday = collect_monday - timedelta(days=7)      # previous week's Monday
-    n_bake_week = week_counts.get(bake_monday, 0)    # orders to bake this week
+    # Which collection week feeds the cycle that covers `day`?
+    # Cycle structure:
+    #   week A: Fri=buy, Sat=knead, Sun=bake1
+    #   week B: Mon=bake2, Tue=bake3, Wed=post (or bake if >3 types),
+    #           Thu=rest (or post when Wed was used for baking)
+    # The cycle's week B is the week containing `day` when day is Mon-Thu;
+    # it's the FOLLOWING week when day is Fri-Sun.
+    if weekday >= 4:  # Fri, Sat, Sun -> cycle starts here (week A)
+        week_b_monday = day + timedelta(days=(7 - weekday) % 7 + 1 if weekday == 6 else (7 - weekday))
+        # Friday: next Monday is +3; Saturday: +2; Sunday: +1
+        week_b_monday = day + timedelta(days={4: 3, 5: 2, 6: 1}[weekday])
+        bake_monday = week_b_monday  # cookie source = orders of the week before week A
+    else:  # Mon-Thu -> this week is week B of a cycle started last Friday
+        week_b_monday = day - timedelta(days=day.weekday())
+        bake_monday = week_b_monday - timedelta(days=7)  # Friday of week A
 
+    cookies = week_cookies(db, bake_monday)
+    if not cookies:
+        return []
+
+    n_types = len(cookies)
+    total_jars = sum(q for _, q in cookies)
+    # Order count driving the cycle = orders tallied for the collection week.
+    n_bake_week = week_counts.get(bake_monday, 0)
     if n_bake_week == 0:
-        return []  # nothing to bake, buy, or post for this week
+        # Fallback: orders exist but were placed before the tally window;
+        # use total jar count so the cycle still shows meaningful numbers.
+        n_bake_week = total_jars
 
-    busy = n_bake_week > BUSY_WEEK_ORDER_LIMIT
+    # Assign cookies to slots in chronological order, with per-day
+    # "Name xQty" labels. Regular slots: Sun (week A), Mon/Tue (week B).
+    # More than 3 types: Wed (and Thu if needed) bake 2 types/day,
+    # posting moves to Thu (or the next available day).
+    busy = n_types > 3
 
-    if weekday == 4:  # Friday
-        tasks = [f"Ingredient purchasing day (for last week's {n_bake_week} orders)"]
-    elif weekday == 5:  # Saturday
-        tasks = ["Knead dough day (dough for this week's bakes)"]
-    elif weekday in (6, 0, 1):  # Sunday, Monday, Tuesday
-        tasks = [f"Baking day (one cookie type per day - {n_bake_week} orders)"]
-    elif weekday == 2:  # Wednesday
-        if busy:
-            tasks = [f"Extra baking day (busy week: {n_bake_week} orders > {BUSY_WEEK_ORDER_LIMIT})"]
-        else:
-            tasks = ["Posting day (courier runs & pickup handovers)"]
-    elif weekday == 3:  # Thursday
-        if busy:
-            tasks = [f"Posting day (busy week - posting moved here, {n_bake_week} orders)"]
-        else:
-            tasks = [f"Rest day (earned because {n_bake_week} <= {BUSY_WEEK_ORDER_LIMIT} orders)"]
-    else:
-        tasks = []
-    return tasks
+    slots = [6, 0, 1]  # Sun, Mon, Tue (by weekday)
+    assignment = {}  # weekday -> list of "Name xQty" strings
+    idx = 0
+    for slot in slots:
+        if idx >= n_types:
+            break
+        name, qty = cookies[idx]
+        assignment.setdefault(slot, []).append(f"{name} x{qty}")
+        idx += 1
+    extra_slots = [2, 3]  # Wed, Thu overflow (2 types/day)
+    for slot in extra_slots:
+        if idx >= n_types:
+            break
+        name, qty = cookies[idx]
+        assignment.setdefault(slot, []).append(f"{name} x{qty}")
+        idx += 1
+        if idx < n_types and len(assignment[slot]) < 2:
+            name, qty = cookies[idx]
+            assignment[slot].append(f"{name} x{qty}")
+            idx += 1
+
+    def cookie_list(names):
+        return ", ".join(names)
+
+    if weekday == 4:  # Friday (week A)
+        return [f"Ingredient purchasing day (for {n_bake_week} orders / {n_types} cookie types)"]
+    if weekday == 5:  # Saturday (week A)
+        return ["Knead dough day (dough for this cycle's bakes)"]
+    if weekday == 6:  # Sunday (week A) - first baking day
+        names = assignment.get(6, [])
+        if names:
+            return [f"Baking day: {cookie_list(names)}"]
+        return []
+    if weekday in (0, 1):  # Monday, Tuesday (week B)
+        names = assignment.get(weekday, [])
+        if names:
+            return [f"Baking day: {cookie_list(names)}"]
+        return [f"Spare baking day (no cookie type left to bake)"]
+    if weekday == 2:  # Wednesday (week B)
+        names = assignment.get(2, [])
+        if names:
+            return [f"Baking day: {cookie_list(names)}"]
+        if not busy:
+            return ["Posting day (courier runs & pickup handovers)"]
+        return []
+    if weekday == 3:  # Thursday (week B)
+        names = assignment.get(3, [])
+        if names:
+            return [f"Baking day: {cookie_list(names)}"]
+        if not busy:
+            return [f"Rest day (earned because {n_bake_week} <= {BUSY_WEEK_ORDER_LIMIT} orders)"]
+        return ["Posting day (busy week - posting moved here)"]
+    return []
+
+
+def tasks_for_date(day, week_counts):
+    """Kept for compatibility; delegates to cycle_bake_schedule."""
+    db = get_db()
+    return cycle_bake_schedule(day, week_counts, db)
 
 
 def ensure_week_tasks(day, week_counts):
