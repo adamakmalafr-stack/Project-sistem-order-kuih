@@ -19,8 +19,9 @@
   .no-task { color: #BABCBF; font-size: 10px; }
   .special-tag { display: inline-block; margin-top: 4px; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; }
   .special-tag.ramadan { background: linear-gradient(135deg, #B8860B, #FFD700); color: #3d2b00; }
-  .special-tag.ramadan::before { content: "🌙 "; }
-  .cal-cell.special-ramadan { background: linear-gradient(180deg, #FFF8E1 0%, #F2F2F2 100%); border-color: #FFD700 !important; }
+  .cal-cell.special-ramadan { position: relative; overflow: hidden; background: #FFF8E1; border-color: #FFD700 !important; }
+  .cal-cell.special-ramadan::before { content: "🌙"; position: absolute; right: -12px; bottom: -14px; font-size: 84px; opacity: 0.22; transform: rotate(-15deg); pointer-events: none; }
+  .cal-cell.special-ramadan .day-num, .cal-cell.special-ramadan .task-title { position: relative; }
 {% endblock %}
 {% block content %}
   <div class="card">
