@@ -88,13 +88,13 @@
 
 - `/dashboard/calendar`: two month grids (Jan-Feb 2027, `CALENDAR_MONTHS`
   constant in app.py).
-- **v5 cycle model (owner request):** one bake cycle spans TWO weeks.
-  Week A: Fri = ingredient purchasing, Sat = knead doughs, Sun = baking slot 1.
-  Week B: Mon, Tue = baking continues; Wed = posting OR baking; Thu = rest OR
-  posting. Bake days are named after the ACTUAL cookie types ordered, in menu
-  order, with quantities ("Baking day: Kuih Raya Almond London x9"). More than
-  3 cookie types in a cycle: overflow days (Wed, then Thu) bake 2 types per
-  day, and posting moves to the last free day. Empty cycles stay empty.
+- **v6 cycle model (owner request, 2026-12-07):** the bake cycle now fits
+  ONE week, starting Monday: Mon = ingredient purchasing, Tue = knead doughs,
+  Wed/Thu/Fri/Sat = baking (one cookie type per day, named from the previous
+  week's orders in menu order), Sun = extra/flex day (bakes overflow when
+  there are more than 4 cookie types, otherwise rest day). Posting happens on
+  the first day after the last baking day. Orders collected the previous week
+  feed this week's cycle; empty weeks stay empty.
 - **Refinement (owner request):** tasks are generated ONLY for cycles that
   have orders — no orders, empty day cells ("no tasks"). All-English task
   text, no emojis. Tick-off unchanged.
