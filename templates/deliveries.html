@@ -8,12 +8,6 @@
     <div class="stat"><div class="num">{{ zones['borneo'] }}</div><div class="lbl">Borneo (RM10)</div></div>
   </div>
 
-  <div class="card">
-    <h2>Delivery List</h2>
-    <p class="hint">Choosing <strong>delivered</strong> asks for confirmation,
-    then moves the order to the Delivered Orders section below.</p>
-  </div>
-
   <div class="order-grid">
     {% for o in deliveries %}
       {% if o['status'] != 'delivered' %}
