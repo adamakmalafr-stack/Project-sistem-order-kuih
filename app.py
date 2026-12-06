@@ -30,27 +30,27 @@ def regex_replace(value, pattern, replacement):
 # Sellers can edit this list. Descriptions show on the customer page.
 PRODUCTS = {
     "Almond London": (
-        25.00,
+        38.00,
         "Round chocolate treat with a whole almond centre, coated in chocolate and dusted with icing sugar.",
         "Tree nuts (almond), dairy, gluten (wheat), egg",
     ),
     "Chocolate Chip": (
-        18.00,
+        25.00,
         "Crispy-edged cookies loaded with chocolate chips in every bite.",
         "Gluten (wheat), dairy, egg, soy (chocolate)",
     ),
     "Tart Nenas": (
-        22.00,
+        25.00,
         "Melt-in-the-mouth pastry rolls filled with homemade pineapple jam.",
         "Gluten (wheat), egg, dairy (butter)",
     ),
     "Semperit": (
-        15.00,
+        25.00,
         "Traditional cornflour-based cookies, soft and melt-in-the-mouth.",
         "Gluten (wheat), egg, dairy",
     ),
     "Kuih Sugee": (
-        16.00,
+        25.00,
         "Nutty semolina cookies topped with an almond.",
         "Gluten (wheat), tree nuts (almond), egg, dairy",
     ),
