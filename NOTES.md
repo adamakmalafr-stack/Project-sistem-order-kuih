@@ -128,9 +128,19 @@
 
 ## Knowledge for New Sessions
 
+- **Status flow (owner request, 2026-12-06):** statuses are now
+  `paid / baking / ready / delivered` — "baru" was removed; new orders
+  default to `paid` (demo payment marks them paid at checkout). Selecting
+  "delivered" requires a SECOND confirmation (browser confirm dialog +
+  server-side `confirm=delivered` field; unconfirmed requests are ignored).
+  Confirmed delivered orders move to the Deliveries page's "Delivered Orders"
+  section (regardless of pickup/delivery method) where the seller can edit a
+  per-order **notes** field (`orders.notes` column, added via ALTER TABLE).
+  Active orders page hides delivered orders. DB migration was applied
+  manually; new databases get the column from CREATE TABLE.
 - Where things are: routes + DB logic in `app.py`; pages in `templates/`
-  (order_form, confirmation, dashboard); design is plain CSS inside each
-  template's `<style>` block.
+  (order_form, details_summary, payment, confirmation; seller pages extend
+  seller_base.html); design is plain CSS inside each template.
 - To restart the dev server after a reboot: `python app.py` in the project
   folder.
 - Keep `orders.db` out of git (already in `.gitignore`) — it is local test data.
