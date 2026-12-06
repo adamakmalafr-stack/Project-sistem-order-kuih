@@ -82,7 +82,7 @@
 8. Postcode validation (Malaysian postcode dataset/state ranges) and phone
    number validation (`phonenumbers` library) — explained to owner, not built.
 
-## v4 Baking Calendar (added 2026-12-06)
+## v4 Baking Calendar (added 2026-12-06, refined same day)
 
 - `/dashboard/calendar`: two month grids (Jan-Feb 2027, `CALENDAR_MONTHS`
   constant in app.py). Weekly rhythm: orders collected week N are baked week
@@ -90,10 +90,16 @@
   per day), Wed=post OR extra baking, Thu=rest OR posting — the switch is
   `BUSY_WEEK_ORDER_LIMIT = 20` (more than 20 orders collected the previous
   week = busy week: Wed becomes extra baking, Thu becomes posting).
+- **Refinement (owner request):** tasks are generated ONLY for weeks that
+  have orders to bake — no orders, empty day cells ("no tasks"). All-English
+  task text, no emojis. Tick-off unchanged.
 - Tasks are auto-generated per week and stored in `calendar_tasks` table;
   unticked tasks regenerate when order counts change, ticked tasks (done=1)
   keep their text/state. Tick via the checkbox button on each day cell.
 - Week order counts derive from `orders.created_at` (Mon-Sun ISO weeks).
+- **Data note:** the orders DB was wiped during testing (only curl test data
+  existed). The calendar and dashboards start empty — real orders placed via
+  the live site will populate everything.
 
 ## Knowledge for New Sessions
 
