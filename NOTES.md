@@ -102,8 +102,15 @@
   week (Mon 4 Jan 2027), so the first bake week (Jan 11-17) always reflects
   early/real orders like Adam's Dec 2026 order.
 - **Data note:** the orders DB was wiped during testing (only curl test data
-  existed). The calendar and dashboards start empty — real orders placed via
-  the live site will populate everything.
+  existed) before Adam's real order (#29, Dec 6). The calendar and dashboards
+  now contain only live orders placed via the site.
+- **Seller dashboard language policy (owner request, 2026-12-06):** all
+  seller-side pages (dashboard, revenue, orders, deliveries, recipes,
+  calculator, calendar) are English-only, no emojis. Customer-facing pages
+  (order form, review, payment, confirmation) remain bilingual MS/EN.
+- **Recipes display:** table shows 3 columns only (Ingredient, Per Jar,
+  Cost per Jar) — unit cost is hidden from the table but still entered in
+  the Add Ingredient form (it drives the per-jar cost math).
 
 ## Knowledge for New Sessions
 
