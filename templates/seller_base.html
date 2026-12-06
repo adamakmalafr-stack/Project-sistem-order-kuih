@@ -7,7 +7,8 @@
     /* Theme: #84888C grey, #BABCBF silver, #F2F2F2 off-white,
        #164DF2 royal blue, #486CD9 periwinkle, #5A73B1 steel blue,
        #3DF2E0 aqua, #F8FCFF ice white */
-    body { font-family: 'Segoe UI', Arial, sans-serif; background: #F2F2F2; color: #2b2f33; max-width: 900px; margin: 0 auto; padding: 20px; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #F2F2F2; color: #2b2f33; max-width: 900px; margin: 0 auto; padding: 20px; position: relative; }
+    body::before { content: ""; position: fixed; inset: 0; background: url('{{ url_for("static", filename="raya-bg.jpg") }}') center / cover no-repeat; opacity: 0.3; z-index: -1; }
     h1 { color: #164DF2; }
     h2, h3 { color: #164DF2; }
     a { color: #164DF2; }
