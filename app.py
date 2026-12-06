@@ -517,46 +517,41 @@ def week_order_counts():
 
 
 def tasks_for_date(day, week_counts):
-    """Build the task list for one calendar day from the weekly rhythm."""
-    tasks = []
+    """Build the task list for one calendar day from the weekly rhythm.
+
+    No tasks are generated for weeks where there are no orders to bake,
+    so the calendar stays empty until real orders exist.
+    """
     weekday = day.weekday()  # Mon=0 ... Sun=6
 
     # Orders collected during this Mon-Sun week (baked the FOLLOWING week).
     collect_monday = day - timedelta(days=day.weekday())  # this week's Monday
     bake_monday = collect_monday - timedelta(days=7)      # previous week's Monday
     n_bake_week = week_counts.get(bake_monday, 0)    # orders to bake this week
-    n_collect_week = week_counts.get(collect_monday, 0)  # orders being collected
+
+    if n_bake_week == 0:
+        return []  # nothing to bake, buy, or post for this week
 
     busy = n_bake_week > BUSY_WEEK_ORDER_LIMIT
 
     if weekday == 4:  # Friday
-        tasks.append(f"🛒 Hari belanja bahan / Ingredient purchasing day "
-                     f"(untuk {n_bake_week} pesanan minggu lepas / for last week's {n_bake_week} orders)")
+        tasks = [f"Ingredient purchasing day (for last week's {n_bake_week} orders)"]
     elif weekday == 5:  # Saturday
-        tasks.append(f"🥣 Uli doh / Knead dough day "
-                     f"(doh untuk minggu ini / dough for this week's bakes)")
+        tasks = ["Knead dough day (dough for this week's bakes)"]
     elif weekday in (6, 0, 1):  # Sunday, Monday, Tuesday
-        tasks.append(f"🔥 Hari bakar / Baking day "
-                     f"(satu jenis kuih / one cookie type per day — {n_bake_week} pesanan / orders)")
+        tasks = [f"Baking day (one cookie type per day - {n_bake_week} orders)"]
     elif weekday == 2:  # Wednesday
         if busy:
-            tasks.append(f"🔥 Bakar tambahan / Extra baking day "
-                         f"(minggu sibuk: {n_bake_week} pesanan > {BUSY_WEEK_ORDER_LIMIT} / busy week)")
+            tasks = [f"Extra baking day (busy week: {n_bake_week} orders > {BUSY_WEEK_ORDER_LIMIT})"]
         else:
-            tasks.append(f"📦 Hari post / Posting day "
-                         f"(hantar ke kurier & sedia ambil / courier runs & pickup handovers)")
+            tasks = ["Posting day (courier runs & pickup handovers)"]
     elif weekday == 3:  # Thursday
         if busy:
-            tasks.append(f"📦 Hari post / Posting day "
-                         f"(minggu sibuk — post hari ini / busy week — posting moved here)")
+            tasks = [f"Posting day (busy week - posting moved here, {n_bake_week} orders)"]
         else:
-            tasks.append(f"😴 Hari rehat / Rest day "
-                         f"(layak sebab {n_bake_week} ≤ {BUSY_WEEK_ORDER_LIMIT} pesanan / "
-                         f"earned because {n_bake_week} ≤ {BUSY_WEEK_ORDER_LIMIT} orders)")
-
-    # Rest day is dropped when the week is busy — extra baking fills Wed/Thu gaps.
-    if busy and weekday == 3:
-        pass  # already replaced above
+            tasks = [f"Rest day (earned because {n_bake_week} <= {BUSY_WEEK_ORDER_LIMIT} orders)"]
+    else:
+        tasks = []
     return tasks
 
 
