@@ -29,17 +29,17 @@ def regex_replace(value, pattern, replacement):
 # Menu: name -> (price RM per container, description, allergens).
 # Sellers can edit this list. Descriptions show on the customer page.
 PRODUCTS = {
-    "Kuih Raya Almond London": (
+    "Almond London": (
         25.00,
         "Kuih coklat membulat dengan isi almond penuh, disalut coklat dan serbuk gula. / Round chocolate treat with a whole almond centre, coated in chocolate and dusted with icing sugar.",
         "Kacang tree (almond), susu / dairy, gluten (wheat), telur / egg",
     ),
-    "Chocolate Chip Cookies": (
+    "Chocolate Chip": (
         18.00,
         "Kuih rangup dengan cip coklat pekat dalam setiap suapan. / Crispy-edged cookies loaded with chocolate chips in every bite.",
         "Gluten (wheat), susu / dairy, telur / egg, kacang soya / soy (chocolate)",
     ),
-    "Pineapple Tarts (Nanas Golok)": (
+    "Tart Nenas": (
         22.00,
         "Pastry lembut berinti serat nanas masak sendiri. / Melt-in-the-mouth pastry rolls filled with homemade pineapple jam.",
         "Gluten (wheat), telur / egg, susu / dairy (mentega / butter)",
