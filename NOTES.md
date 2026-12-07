@@ -155,6 +155,14 @@
 
 ## Knowledge for New Sessions
 
+- **Dashboard PIN gate (added 2026-12-07, owner request):** all `/dashboard`
+  pages require a PIN — `DASHBOARD_PIN = "345678"` in app.py (Roadmap item 1,
+  now done). Implemented as a `before_request` hook checking
+  `session["dashboard_authed"]`; login page at `/dashboard/login`
+  (Raya-themed 🔒 card, `dashboard_login.html`). Wrong PIN shows an error;
+  correct PIN opens the dashboard and the browser session remembers it.
+  Buyer pages (`/`, `/details`, `/payment`, `/pay`, `/order/<id>`) remain
+  public. Owner asked not to reveal the PIN in the demo video recording.
 - **Status flow (owner request, 2026-12-06):** statuses are now
   `paid / baking / ready / delivered` — "baru" was removed; new orders
   default to `paid` (demo payment marks them paid at checkout). Selecting
