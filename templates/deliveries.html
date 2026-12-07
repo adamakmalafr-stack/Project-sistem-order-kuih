@@ -49,8 +49,7 @@
     <h2>Delivered Orders</h2>
     {% set delivered = deliveries | selectattr('status', 'equalto', 'delivered') | list %}
     {% if not delivered %}
-      <p>No delivered orders yet. Mark an order as "delivered" (with confirmation)
-      and it will appear here.</p>
+      <p>No delivered orders yet.</p>
     {% endif %}
   </div>
 
