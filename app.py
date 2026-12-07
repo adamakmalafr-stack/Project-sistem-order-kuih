@@ -26,6 +26,22 @@ app.secret_key = secrets.token_hex(16)
 def regex_replace(value, pattern, replacement):
     return re.sub(pattern, replacement, str(value))
 
+
+def dashboard_authed():
+    """True if the current session passed the dashboard PIN gate."""
+    return session.get("dashboard_authed") is True
+
+
+@app.route("/dashboard/login", methods=["GET", "POST"])
+def dashboard_login():
+    error = ""
+    if request.method == "POST":
+        if request.form.get("pin", "").strip() == DASHBOARD_PIN:
+            session["dashboard_authed"] = True
+            return redirect(url_for("dashboard"))
+        error = "Incorrect PIN. Try again."
+    return render_template("dashboard_login.html", error=error)
+
 # Menu: name -> (price RM per container, description, allergens).
 # Sellers can edit this list. Descriptions show on the customer page.
 PRODUCTS = {
@@ -124,6 +140,9 @@ BUSY_WEEK_ORDER_LIMIT = 20
 
 # The calendar model covers these two months (Jan-Feb, 60-day hackathon model).
 CALENDAR_MONTHS = [(2027, 2)]
+
+# Seller dashboard gate: PIN required to access any /dashboard page.
+DASHBOARD_PIN = "345678"
 
 
 def get_db():
@@ -360,6 +379,15 @@ def order_confirmation(order_id):
         "SELECT * FROM order_items WHERE order_id = ?", (order_id,)
     ).fetchall()
     return render_template("confirmation.html", order=order, items=items)
+
+
+@app.before_request
+def require_dashboard_pin():
+    """Gate every /dashboard page behind the PIN, except the login page itself."""
+    path = request.path
+    if path.startswith("/dashboard") and path != "/dashboard/login":
+        if not dashboard_authed():
+            return redirect(url_for("dashboard_login"))
 
 
 @app.route("/dashboard")

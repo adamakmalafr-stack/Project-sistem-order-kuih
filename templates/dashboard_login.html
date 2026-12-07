@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Seller Login</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #F2F2F2; color: #2b2f33; margin: 0; padding: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .lock-card { position: relative; background: #F8FCFF; border-radius: 14px; padding: 34px 40px; box-shadow: 0 4px 14px rgba(90,115,177,0.2); max-width: 380px; width: 90%; text-align: center; }
+    .lock-icon { font-size: 40px; margin-bottom: 8px; }
+    h1 { color: #14523B; font-size: 22px; margin: 4px 0 6px; }
+    p { color: #84888C; font-size: 14px; margin: 0 0 18px; }
+    input[type="password"] { width: 100%; padding: 12px; font-size: 18px; letter-spacing: 6px; text-align: center; border: 1.5px solid #BABCBF; border-radius: 10px; box-sizing: border-box; }
+    button { background: #1E6B4E; color: #F8FCFF; border: none; padding: 12px 0; border-radius: 999px; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 14px; }
+    button:hover { background: #14523B; }
+    .error { background: #ffe0e0; border: 1px solid #e88; padding: 8px; border-radius: 8px; color: #a00; font-size: 14px; margin-bottom: 10px; }
+    .hint { font-size: 12px; color: #BABCBF; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <div class="lock-card">
+    <div class="lock-icon">🔒</div>
+    <h1>Seller Dashboard</h1>
+    <p>Enter the PIN to access the seller area.</p>
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    <form method="post" action="{{ url_for('dashboard_login') }}">
+      <input type="password" name="pin" maxlength="6" placeholder="••••••" autofocus required>
+      <button type="submit">Unlock</button>
+    </form>
+    <p class="hint">Customers do not need a PIN — only the seller area is protected.</p>
+  </div>
+</body>
+</html>
