@@ -88,13 +88,15 @@
 
 - `/dashboard/calendar`: two month grids (Jan-Feb 2027, `CALENDAR_MONTHS`
   constant in app.py).
-- **v6 cycle model (owner request, 2026-12-07):** the bake cycle now fits
-  ONE week, starting Monday: Mon = ingredient purchasing, Tue = knead doughs,
-  Wed/Thu/Fri/Sat = baking (one cookie type per day, named from the previous
-  week's orders in menu order), Sun = extra/flex day (bakes overflow when
-  there are more than 4 cookie types, otherwise rest day). Posting happens on
-  the first day after the last baking day. Orders collected the previous week
-  feed this week's cycle; empty weeks stay empty.
+- **v7 cycle model (owner request, 2026-12-07, Hund's rule):** one-week
+  rolling cycle (Mon buy, Tue knead) with baking on Wed/Thu/Fri only.
+  Cookie types are distributed by **Hund's rule** (owner's chemistry
+  analogy): fill each baking day singly first, pair only when types exceed
+  days — 1-3 types = 1-1-1 (with rest days after), 4 types = 2-1-1,
+  5 types = 2-2-1. **Saturday is ALWAYS posting day, Sunday is ALWAYS rest
+  day** — never compromised. Exception: with <=2 types, posting compresses
+  to the day immediately after the last bake (1 type -> posted Thu, 2 types
+  -> posted Fri), giving extra rest days. Nothing overflows to next week.
 - **Fixed bake window (owner request, 2026-12-07):** since all test orders
   date from 2026, tasks generate ONLY in the first week of February 2027
   (`BAKE_WINDOW_MONDAY = 2027-02-01`, Mon 1 - Sun 7 Feb). The calendar shows
