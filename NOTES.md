@@ -163,6 +163,10 @@
   correct PIN opens the dashboard and the browser session remembers it.
   Buyer pages (`/`, `/details`, `/payment`, `/pay`, `/order/<id>`) remain
   public. Owner asked not to reveal the PIN in the demo video recording.
+  **PENDING (execute on owner request):** add a judge hint to the login page
+  — a small yellow sticky-note style chip under the PIN box reading
+  "Demo PIN: 345678" (gold styling, .sticky-note class), so judges can access
+  the live link during assessment. Owner will call for it before submission.
 - **Status flow (owner request, 2026-12-06):** statuses are now
   `paid / baking / ready / delivered` — "baru" was removed; new orders
   default to `paid` (demo payment marks them paid at checkout). Selecting

@@ -25,6 +25,8 @@
     nav.dept a.active { background: #1E6B4E; color: #F8FCFF; }
     .new-order-btn { background: #1E6B4E; color: #F8FCFF; border-radius: 999px; padding: 10px 18px; text-decoration: none; font-weight: 700; font-size: 14px; }
     .new-order-btn:hover { background: #14523B; }
+    .logout-btn { background: #fff; color: #84888C; border: 1.5px solid #BABCBF; border-radius: 999px; padding: 10px 16px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .logout-btn:hover { background: #F2F2F2; color: #14523B; }
     .card { background: #F8FCFF; border-radius: 14px; padding: 20px; margin: 16px 0; box-shadow: 0 2px 6px rgba(90,115,177,0.14); }
     h2 { color: #14523B; margin-top: 0; }
     a { color: #164DF2; }
@@ -80,6 +82,9 @@
         <a href="{{ url_for('calendar_page') }}" class="{% block nav_calendar %}{% endblock %}">Calendar</a>
       </nav>
       <a href="{{ url_for('order_form') }}" class="new-order-btn">+ New Order</a>
+      <form method="post" action="{{ url_for('dashboard_logout') }}">
+        <button type="submit" class="logout-btn">🔒 Log out</button>
+      </form>
     </div>
     {% block content %}{% endblock %}
   </div>

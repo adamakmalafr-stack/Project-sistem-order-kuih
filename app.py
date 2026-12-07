@@ -42,6 +42,13 @@ def dashboard_login():
         error = "Incorrect PIN. Try again."
     return render_template("dashboard_login.html", error=error)
 
+
+@app.route("/dashboard/logout", methods=["POST"])
+def dashboard_logout():
+    """Clear the unlock flag so the PIN screen shows again."""
+    session.pop("dashboard_authed", None)
+    return redirect(url_for("dashboard_login"))
+
 # Menu: name -> (price RM per container, description, allergens).
 # Sellers can edit this list. Descriptions show on the customer page.
 PRODUCTS = {
