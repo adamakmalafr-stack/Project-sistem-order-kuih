@@ -720,10 +720,12 @@ def week_cookies(db, collect_monday):
 def cycle_bake_schedule(day, week_counts, db):
     """Return the task list for one calendar day, or [] if the day is idle.
 
-    One-week cycle: Mon (purchase) + Tue (knead) + Wed/Thu/Fri/Sat baking
-    (cookie types taken from the previous week's orders, in menu order),
-    Sun = extra/flex day: it bakes the overflow when needed, otherwise it is
-    a rest day. Posting happens right after the last baking day.
+    One-week cycle: Mon (purchase) + Tue (knead) + Wed/Thu/Fri baking, with
+    cookie types distributed by Hund's rule (owner's idea): fill each baking
+    day singly first, pair only when there are more types than days.
+    Saturday is ALWAYS the posting day and Sunday is ALWAYS the rest day —
+    never compromised. With <=2 types, posting compresses: it moves to the
+    day immediately after the last bake (Thu for 1 type, Fri for 2 types).
     """
     weekday = day.weekday()  # Mon=0 ... Sun=6
 
@@ -749,48 +751,45 @@ def cycle_bake_schedule(day, week_counts, db):
         # use total jar count so the cycle still shows meaningful numbers.
         n_bake_week = total_jars
 
-    # Assign cookies to baking slots: Wed, Thu, Fri, Sat (1 type/day), with
-    # Sunday as the overflow/flex slot (2 types/day if needed).
-    slots = [2, 3, 4, 5]  # Wed, Thu, Fri, Sat (by weekday)
+    # Assign cookies to baking slots by Hund's rule (owner's idea): fill
+    # Wed, Thu, Fri singly first (one type per day); only once every baking
+    # day has one type do second types "pair" into days, earliest first.
+    # With 1-3 types all days are singly occupied; with 4 types Wed pairs;
+    # with 5 types Wed+Thu pair (2-2-1 layout).
+    bake_days = [2, 3, 4]  # Wed, Thu, Fri (by weekday)
     assignment = {}  # weekday -> list of "Name xQty" strings
-    idx = 0
-    for slot in slots:
-        if idx >= n_types:
-            break
-        name, qty = cookies[idx]
+    for idx, (name, qty) in enumerate(cookies):
+        slot = bake_days[idx % len(bake_days)]  # singles first, then pairing
         assignment.setdefault(slot, []).append(f"{name} x{qty}")
-        idx += 1
-    if idx < n_types:  # overflow onto Sunday (up to 2 types)
-        name, qty = cookies[idx]
-        assignment.setdefault(6, []).append(f"{name} x{qty}")
-        idx += 1
-        if idx < n_types:
-            name, qty = cookies[idx]
-            assignment[6].append(f"{name} x{qty}")
-            idx += 1
 
     def cookie_list(names):
         return ", ".join(names)
 
     # Tasks are "Title|Detail" pairs: the template renders the title bold on
     # its own line, with the elaboration on a second line.
+    # With <=2 types, posting compresses to the day right after the last
+    # bake (1 type -> posted Thursday; 2 types -> posted Friday). With 3+
+    # types, Saturday is always the posting day.
+    posting_day = {1: 3, 2: 4}.get(n_types, 5)  # Thu / Fri / Sat (weekday)
+
     if weekday == 0:  # Monday
         return [f"Ingredient Procurement|For {n_bake_week} orders / {n_types} cookie types"]
     if weekday == 1:  # Tuesday
         return ["Knead Dough Day|Prepare the dough for this cycle's bakes"]
-    if weekday in (2, 3, 4, 5):  # Wednesday-Saturday: regular baking slots
+    if weekday in (2, 3, 4):  # Wednesday-Friday: baking slots
         names = assignment.get(weekday, [])
         if names:
             return [f"Baking Day|{cookie_list(names)}"]
-        # No cookie left for this slot: it becomes the posting day.
-        return ["Posting Day|Courier runs & pickup handovers"]
-    if weekday == 6:  # Sunday: extra/flex day
-        names = assignment.get(6, [])
-        if names:
-            return [f"Extra Baking Day|{cookie_list(names)} (overflow from the week)"]
-        # All types already baked: Sunday is the rest day. Rest is earned when
-        # the week's orders are within BUSY_WEEK_ORDER_LIMIT (see README).
-        return ["Rest Day|No overflow to bake this week"]
+        if weekday == posting_day:
+            return ["Posting Day|Courier runs & pickup handovers"]
+        # Day is free (all types baked on earlier days): rest day.
+        return ["Rest Day|No cookie type left to bake today"]
+    if weekday == 5:  # Saturday
+        if weekday == posting_day:
+            return ["Posting Day|Courier runs & pickup handovers"]
+        return ["Rest Day|Posting already done earlier this week"]
+    if weekday == 6:  # Sunday: always rest
+        return ["Rest Day|Weekly rest"]
     return []
 
 
