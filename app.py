@@ -19,7 +19,7 @@ from flask import Flask, g, redirect, render_template, request, session, url_for
 DB_PATH = Path(__file__).parent / "orders.db"
 
 app = Flask(__name__)
-app.secret_key = secrets.token_hex(16)
+app.secret_key = "sistem-order-kuih-demo-secret-key-2026"
 
 
 @app.template_filter("regex_replace")
