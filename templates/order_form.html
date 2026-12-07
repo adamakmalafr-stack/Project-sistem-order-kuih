@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Order Raya Cookies</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
   <style>
     /* Theme: Raya green banner + soft grey page, ice-white cards.
        Palette: #1E6B4E deep green, #EAF4EC pale green, #F8FCFF ice white,
@@ -13,7 +16,7 @@
     .banner { position: relative; margin: 0 -20px 0; padding: 26px 40px 18px; background: #fff; border-bottom: 2px solid #1E6B4E; }
     .banner::before { content: ""; position: absolute; inset: 0; background: url('{{ url_for("static", filename="banner-raya.png") }}') repeat center / 380px; opacity: 0.35; }
     .banner h1, .banner p { text-shadow: 0 0 8px #fff, 0 0 14px #fff, 0 0 20px #fff; }
-    .banner h1 { position: relative; margin: 0; color: #14523B; font-size: 26px; }
+    .banner h1 { position: relative; margin: 0; color: #14523B; font-size: 44px; font-family: 'Great Vibes', cursive; font-weight: 400; }
     .banner p { position: relative; color: #2f5d4a; margin: 6px 0 0; }
     .wrap { max-width: 760px; margin: 0 auto; }
     .card { background: #F8FCFF; border-radius: 14px; padding: 20px; margin: 16px 0; box-shadow: 0 2px 6px rgba(90,115,177,0.14); }
@@ -24,6 +27,7 @@
     .cookie-info { flex: 1; }
     .cookie-name { font-weight: 700; font-size: 16px; color: #14523B; }
     .cookie-price { color: #1E6B4E; font-weight: 600; margin-top: 2px; }
+    .pcs { display: inline-block; background: #EAF4EC; color: #14523B; border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 700; margin-left: 6px; }
     .toggle-btn { background: none; border: 1px solid #1E6B4E; border-radius: 999px; color: #1E6B4E; font-size: 13px; padding: 3px 10px; cursor: pointer; margin-top: 6px; }
     .cookie-desc { display: none; background: #EAF4EC; border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 14px; }
     .cookie-desc.open { display: block; }
@@ -72,7 +76,7 @@
         </div>
         <div class="cookie-info">
           <div class="cookie-name">{{ p.name }}</div>
-          <div class="cookie-price">RM {{ "%.2f"|format(p.price) }} / jar</div>
+          <div class="cookie-price">RM {{ "%.2f"|format(p.price) }} / jar <span class="pcs">{{ p.pcs }}</span></div>
           <button type="button" class="toggle-btn" onclick="toggleInfo('info-{{ loop.index }}', this)">
             ▸ Cookie info
           </button>

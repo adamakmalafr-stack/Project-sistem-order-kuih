@@ -49,33 +49,38 @@ def dashboard_logout():
     session.pop("dashboard_authed", None)
     return redirect(url_for("dashboard_login"))
 
-# Menu: name -> (price RM per container, description, allergens).
+# Menu: name -> (price RM per container, description, allergens, pieces per jar).
 # Sellers can edit this list. Descriptions show on the customer page.
 PRODUCTS = {
     "Almond London": (
         38.00,
         "Round chocolate treat with a whole almond centre, coated in chocolate and dusted with icing sugar.",
         "Tree nuts (almond), dairy, gluten (wheat), egg",
+        "40 pcs",
     ),
     "Chocolate Chip": (
         30.00,
         "Crispy-edged cookies loaded with chocolate chips in every bite.",
         "Gluten (wheat), dairy, egg, soy (chocolate)",
+        "40 pcs",
     ),
     "Tart Nenas": (
         30.00,
         "Melt-in-the-mouth pastry rolls filled with homemade pineapple jam.",
         "Gluten (wheat), egg, dairy (butter)",
+        "40 pcs",
     ),
     "Semperit": (
         30.00,
         "Traditional cornflour-based cookies, soft and melt-in-the-mouth.",
         "Gluten (wheat), egg, dairy",
+        "40 pcs",
     ),
     "Kuih Sugee": (
         30.00,
         "Nutty semolina cookies topped with an almond.",
         "Gluten (wheat), tree nuts (almond), egg, dairy",
+        "40 pcs",
     ),
 }
 
@@ -261,7 +266,7 @@ def parse_order_form(form):
     """Return (items, errors) from submitted form data."""
     errors = []
     items = []
-    for product_name, (price, _, _) in PRODUCTS.items():
+    for product_name, (price, _, _, _) in PRODUCTS.items():
         qty = form.get(f"qty_{product_name}", "0").strip()
         if qty and qty.isdigit() and int(qty) > 0:
             items.append((product_name, int(qty), price))
@@ -297,9 +302,9 @@ def validate_details(form):
 @app.route("/")
 def order_form():
     products = [
-        {"name": n, "price": p, "desc": d, "allergens": a,
+        {"name": n, "price": p, "desc": d, "allergens": a, "pcs": pcs,
          "image": cookie_image_filename(n)}
-        for n, (p, d, a) in PRODUCTS.items()
+        for n, (p, d, a, pcs) in PRODUCTS.items()
     ]
     return render_template("order_form.html", products=products,
                            fees=DELIVERY_FEES, pickup_address=PICKUP_ADDRESS)
@@ -313,9 +318,9 @@ def order_details():
     errors += more_errors
     if errors:
         products = [
-            {"name": n, "price": p, "desc": d, "allergens": a,
+            {"name": n, "price": p, "desc": d, "allergens": a, "pcs": pcs,
              "image": cookie_image_filename(n)}
-            for n, (p, d, a) in PRODUCTS.items()
+            for n, (p, d, a, pcs) in PRODUCTS.items()
         ]
         return render_template("order_form.html", products=products,
                                fees=DELIVERY_FEES, pickup_address=PICKUP_ADDRESS,
