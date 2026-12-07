@@ -54,8 +54,25 @@ The seller's calendar auto-plans one baking cycle per week (Monday start):
 - **Posting** happens on the first day after the last baking day.
 
 Tasks appear only for weeks that have orders to bake. In the current demo
-setup, the schedule is pinned to the week of **Mon 11 – Sun 17 January 2027**
-(`BAKE_WINDOW_MONDAY` in `app.py`).
+setup, the schedule is pinned to the week of **Mon 1 – Sun 7 February 2027**
+(`BAKE_WINDOW_MONDAY` in `app.py`); the calendar shows February 2027 only.
+
+## Restarting the Computer (ngrok demo setup)
+
+The live demo link is served from this laptop via ngrok. A restart or
+Windows update stops both the Flask server and the tunnel, and **the ngrok
+URL changes on every restart**. Recovery:
+
+1. Open ILMUcode in this workspace and ask to "start server and tunnel"
+   (see NOTES.md — any session can do this).
+2. Verify the site, then **update the submitted/submitted link** with the
+   new ngrok URL (get it via `curl http://127.0.0.1:4040/api/tunnels`).
+3. Tip: pause Windows Update before demo day and restart on your own
+   schedule — an unexpected overnight restart is the usual cause of a dead
+   link.
+
+Permanent fix (post-hackathon): deploy to a free host (e.g. PythonAnywhere)
+so the site no longer depends on this laptop.
 
 ## Editing the Menu
 
